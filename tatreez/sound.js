@@ -1,0 +1,8 @@
+// Small sound made on the spot: the thread pulling through, and an oud-like pluck.
+export function sound(){const C=new(window.AudioContext||webkitAudioContext),out=C.createMediaStreamDestination(),m=C.createGain();m.gain.value=.8;m.connect(C.destination);m.connect(out);let live=[];const sr=C.sampleRate;
+ const pl=(f,len=2.2)=>{const b=C.createBuffer(1,sr*len,sr),d=b.getChannelData(0),N=Math.round(sr/f),r=Array.from({length:N},()=>Math.random()*2-1);let p=0;for(let i=1;i<N;i++)r[i]=(r[i]+r[i-1]*1.4)/2.4;for(let i=0;i<d.length;i++){d[i]=r[p];const q=(p+1)%N;r[p]=(r[p]*.52+r[q]*.48)*.9965;p=q}return b};
+ const ns=C.createBuffer(1,sr*.3,sr);{const d=ns.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length)**2}
+ const go=(b,t,v,f)=>{const s=C.createBufferSource(),g=C.createGain();s.buffer=b;g.gain.value=v;if(f){const q=C.createBiquadFilter();q.type='bandpass';q.frequency.value=f;q.Q.value=1.2;s.connect(q).connect(g)}else s.connect(g);g.connect(m);s.start(t);live.push(s)};
+ const D=146.83,sc=[0,1,4,5,7,8,10,12].map(n=>D*2**(n/12)),bank=sc.map(f=>pl(f)),low=pl(D/2,3.5);
+ return{C,stream:out.stream,stop(){live.forEach(s=>{try{s.stop()}catch{}});live=[]},play(F,t0){let last=-9;for(let l=0;l<400;l++){let a=0,b=F.END;for(let i=0;i<30;i++){const c=(a+b)/2;F.q(c)<l?a=c:b=c}if(a-last<.11)continue;last=a;go(ns,t0+a+.05,.10,1800+l%3*300)}
+  [[0,0],[.75,3],[1.5,2],[2.05,1],[2.6,0],[3.15,4],[3.7,3],[4.1,2],[4.5,4],[4.9,5],[5.2,7],[5.75,4],[6.2,5],[6.65,4],[7.1,2],[7.5,0]].forEach(([a,n])=>go(bank[n],t0+a*F.END/7.5,.30));for(const a of[0,2.6,5.2,7.5])go(low,t0+a*F.END/7.5,.34)}}}

@@ -1,0 +1,10 @@
+// The printable chart: one A4 sheet, a coloured square and a sign for every stitch, heavy lines every ten.
+import{W,H}from'./design.js';
+const SIGN=['','●','▲','■','✚'],NAME=['','أحمر','برتقالي غامق','خردلي','أخضر'];
+export async function pattern(d,name,cols,cloth){const cv=document.createElement('canvas'),x=cv.getContext('2d'),C=20,R0=(H-141)/2,ox=(2480-W*C)/2,oy=300;cv.width=2480;cv.height=3508;await document.fonts.load('700 80px Readex','ا1');x.fillStyle='#fff';x.fillRect(0,0,2480,3508);x.direction='rtl';x.fillStyle='#111';x.textAlign='right';x.font='700 96px Readex';x.fillText('باترون «'+name+'»',2480-ox,150);
+ x.font='400 42px Readex';x.fillText('101 × 141 غرزة. على قماش 14 غرزة بالإنش بيطلع 18 × 26 سم.',2480-ox,232);const n=[0,0,0,0,0];
+ for(let j=0;j<141;j++)for(let i=0;i<W;i++){const v=d.c[(H-1-R0-j)*W+i];if(!v)continue;n[v]++;const X=ox+i*C,Y=oy+j*C;x.fillStyle=cols[v-1];x.fillRect(X,Y,C,C);x.fillStyle='#ffffffd8';x.font='12px Arial';x.textAlign='center';x.fillText(SIGN[v],X+C/2,Y+C/2+4.5)}
+ for(let i=0;i<=W;i++){x.fillStyle=i%10?'#0002':'#000b';x.fillRect(ox+i*C-(i%10?0:1),oy,i%10?1:3,141*C)}for(let j=0;j<=141;j++){x.fillStyle=j%10?'#0002':'#000b';x.fillRect(ox,oy+j*C-(j%10?0:1),W*C,j%10?1:3)}
+ x.fillStyle='#000';x.beginPath();const mx=ox+W*C/2,my=oy+141*C/2;for(const[a,b,p,q]of[[mx-14,oy-30,mx+14,oy-30]]){x.moveTo(a,b);x.lineTo(p,q);x.lineTo(mx,oy-6)}x.fill();x.beginPath();x.moveTo(ox-30,my-14);x.lineTo(ox-30,my+14);x.lineTo(ox-6,my);x.fill();
+ const Y=oy+141*C+80;[1,2,3,4].forEach((v,k)=>{const X=2480-ox-k*500;x.fillStyle=cols[v-1];x.fillRect(X-56,Y-44,56,56);x.fillStyle='#fff';x.textAlign='center';x.font='34px Arial';x.fillText(SIGN[v],X-28,Y-3);x.fillStyle='#111';x.textAlign='right';x.font='600 38px Readex';x.fillText(NAME[v],X-76,Y-14);x.font='400 32px Readex';x.fillText(n[v].toLocaleString('en-US')+' غرزة',X-76,Y+30)});
+ x.font='400 34px Readex';x.fillText('كل مربع غرزة وحدة (إكس). السهمين بدلّوا على نص القطعة، ابدأ منه.',2480-ox,Y+120);x.textAlign='left';x.direction='ltr';x.fillText('@nova_ai_jo',ox,Y+120);return cv}

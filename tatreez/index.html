@@ -1,0 +1,45 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>اسمك مطرّز</title><meta name="description" content="اكتب اسم، وشوفه بيتطرّز غرزة غرزة، ونزّل الباترون جاهز للطباعة. من نوفا AI."><link rel="icon" href="data:,"><meta name="theme-color" content="#131115">
+<meta property="og:title" content="في اسم تطرّز إلك"><meta property="og:description" content="افتحها وشوفه غرزة غرزة"><meta property="og:image" content="https://nova-ai-jo.github.io/turuq/tatreez/cover.jpg">
+<style>
+@font-face{font-family:Readex;src:url(readex-pro-arabic-wght-normal.woff2);font-weight:200 700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Readex;src:url(readex-pro-latin-wght-normal.woff2);font-weight:200 700;unicode-range:U+0000-00FF,U+2000-206F}
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#131115;color:#fff;font-family:Readex,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden}canvas{position:absolute;top:0;left:50%;transform:translateX(-50%);width:min(100%,56.25vh);width:min(100%,56.25dvh);aspect-ratio:9/16;display:block}
+body.play:not(.wide) canvas{width:56.25vh;width:56.25dvh}body.wide canvas{transition:width .9s cubic-bezier(.4,0,.2,1)}
+form,#done{position:fixed;inset-inline:0;bottom:0;margin:auto;max-width:480px;padding:20px 20px calc(22px + env(safe-area-inset-bottom));display:grid;gap:12px;transition:transform .45s cubic-bezier(.2,0,0,1),opacity .3s}
+form::before,#done::before{content:"";position:absolute;inset:-60px 0 0;background:linear-gradient(transparent,#131115f2 38%);z-index:-1}
+body.play form,body.play #done,body:not(.end) #done,body.end form{transform:translateY(110%);opacity:0;pointer-events:none;visibility:hidden}
+label{font-size:22px;font-weight:600}#n{font:600 24px Readex;width:100%;height:60px;border-radius:14px;border:2px solid #ffffff40;background:#1d1a20;color:#fff;padding:0 18px;text-align:center}#n:focus{outline:0;border-color:#e0a042}#n::placeholder{color:#aaa4ad;font-weight:400}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:10px}.k input{position:absolute;opacity:0}.k label{height:50px;border-radius:12px;display:grid;place-items:center;font-size:18px;background:#2a262e;border:2px solid transparent}.k label.w{background:#e4d9c4;color:#1c1711}.k input:checked+label{border-color:#e0a042}.k input:focus-visible+label{outline:3px solid #fff}
+button{font:600 20px Readex;height:58px;border:0;border-radius:14px;background:#c3202e;color:#fff;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button.two{background:#38333d}button:active{transform:scale(.98)}
+small{color:#c0bac4;font-size:14px;text-align:center}#msg{position:fixed;inset:0;display:none;place-items:center;padding:30px;text-align:center;font-size:20px;line-height:1.6}
+</style>
+<div id="stage"><canvas id="c" aria-label="تطريز على قماش"></canvas></div>
+<form id="f"><label for="n">شو الاسم اللي بدك تطرّزه؟</label><input id="n" maxlength="14" autocomplete="off" placeholder="اكتب الاسم هون" enterkeyhint="go">
+<div class="k"><span><input type="radio" name="k" id="kb" value="black" checked><label for="kb">قماش أسود</label></span><span><input type="radio" name="k" id="kw" value="linen"><label class="w" for="kw">قماش كتّان</label></span></div>
+<button>طرّزه</button><small>الاسم بضل على تلفونك.</small></form>
+<div id="done"><button id="pat">نزّل الباترون للطباعة</button><div class="k"><button class="two" id="send">ابعث الفيديو</button><button class="two" id="pic">نزّل الصورة</button></div><button class="two" id="again">اسم ثاني</button></div><div id="msg">تلفونك ما بيدعم هالمشهد. جرّب من متصفح أحدث.</div>
+<script type="module">
+import{cloth}from'./cloth.js';import{design}from'./design.js';import{film,COL}from'./film.js';import{pattern}from'./pattern.js';import{sound}from'./sound.js';
+const $=i=>document.getElementById(i),B=document.body.classList;let S,A,clip,name='',t0=0,mode='idle',d,F,n=2,R,cost=0;
+try{S=cloth($('c'));S.size(720,1280)}catch(e){console.error(e);$('msg').style.display='grid';throw e}
+const kind=()=>$('kw').checked?'linen':'black',set=async(x,o)=>{d=await design(x);S.set(d,COL.thread,COL[kind()]);F=film(d,o)},draw=(t,k=n)=>S.draw(u=>F.state(Math.max(0,t+(u-.5)/90)),F.opt(t,window.__n||k));window.app={get F(){return F},get d(){return d},draw};
+const demo=['ليان','أمي','زيد','عمّان'];let di=0,busy=false,last=0;
+const next=async()=>{busy=true;await set(demo[di++%demo.length]);t0=performance.now();busy=false};
+const loop=()=>{requestAnimationFrame(loop);if(busy)return;const now=performance.now(),t=(now-t0)/1000;if(mode==='end')return;
+ // fewer samples on slow phones, more on quick ones
+ cost=cost*.9+(now-last)*.1;last=now;if(cost>42&&n>1){n--;cost=25}else if(cost<18&&n<4){n++;cost=25}
+ draw(Math.min(t,F.END));if(mode==='play'&&t>F.END-2.2)B.add('wide');if(mode==='idle'){if(t>F.END+2.5)next()}else if(t>=F.END+1.6)finish()};
+const finish=()=>{mode='end';B.add('wide');draw(F.END,12);B.remove('play');B.add('end');if(R?.state==='recording')setTimeout(()=>R.stop(),250)};
+const go=async v=>{name=v.trim();if(!name){$('n').focus();return}$('n').blur();A??=sound();await A.C.resume();A.stop();clip=null;busy=true;await set(name);B.remove('end','wide');B.add('play');
+ if(window.MediaRecorder&&$('c').captureStream){const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x)),parts=[];try{R=new MediaRecorder(new MediaStream([...$('c').captureStream(30).getVideoTracks(),...A.stream.getAudioTracks()]),{mimeType:type,videoBitsPerSecond:9e6});R.ondataavailable=e=>e.data.size&&parts.push(e.data);const me=R;R.onstop=()=>{if(me===R)clip=new File(parts,`tatreez.${type.includes('mp4')?'mp4':'webm'}`,{type:type.split(';')[0]});window.clip=clip};R.start(500)}catch(e){console.warn(e);R=null}}else R=null;
+ mode='play';t0=performance.now();busy=false;A.play(F,A.C.currentTime)};
+$('f').onsubmit=e=>{e.preventDefault();go($('n').value)};for(const k of['kb','kw'])$(k).onchange=()=>S.set(d,COL.thread,COL[kind()]);
+$('again').onclick=()=>{B.remove('end');$('n').value='';mode='idle';next();$('n').focus()};
+const say=(b,x)=>{b.dataset.o??=b.textContent;b.textContent=x;setTimeout(()=>b.textContent=b.dataset.o,1800)},give=async(b,file)=>{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();say(b,'نزل على جهازك')};
+const png=(cv,nm,type='image/png')=>new Promise(r=>cv.toBlob(b=>r(new File([b],nm,{type})),type,.94));let chart,shot;
+$('pat').onclick=async()=>give($('pat'),await png(await pattern(d,name,COL.thread),'tatreez-pattern.png'));$('pic').onclick=async()=>give($('pic'),await png($('c'),'tatreez.jpg','image/jpeg'));$('send').onclick=()=>clip?give($('send'),clip):say($('send'),R===null?'التسجيل مش مدعوم هون':'لحظة، عم يجهز');
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'){A.stop();const r=R;R=null;if(r?.state==='recording')r.stop();finish()}});
+await next();loop();window.ready=true;
+</script></html>
