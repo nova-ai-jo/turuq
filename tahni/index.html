@@ -1,0 +1,41 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تهنئة 2027 باسم اللي بتحبه</title><meta name="description" content="اكتب الاسم، والألعاب النارية بتكتبه فوق عمّان. فيديو تهنئة بسنة 2027 جاهز للإرسال، من نوفا AI."><link rel="icon" href="data:,"><meta name="theme-color" content="#070912">
+<meta property="og:title" content="في إشي مكتوب إلك بالسما"><meta property="og:description" content="افتحها وشوف اسمك فوق عمّان"><meta property="og:image" content="https://nova-ai-jo.github.io/turuq/tahni/cover.jpg">
+<style>
+@font-face{font-family:Readex;src:url(readex-pro-arabic-wght-normal.woff2);font-weight:200 700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Readex;src:url(readex-pro-latin-wght-normal.woff2);font-weight:200 700;unicode-range:U+0000-00FF,U+2000-206F}
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#070912;color:#fff;font-family:Readex,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0;overflow:hidden}canvas{position:absolute;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:9/16;max-width:none;display:block}
+form,#done{position:fixed;inset-inline:0;bottom:0;margin:auto;max-width:480px;padding:20px 20px calc(24px + env(safe-area-inset-bottom));display:grid;gap:12px;transition:transform .45s cubic-bezier(.2,0,0,1),opacity .3s}
+form::before,#done::before{content:"";position:absolute;inset:-70px 0 0;background:linear-gradient(transparent,#070912e6 45%);z-index:-1}
+body.play form,body.play #done,body:not(.end) #done,body.end form{transform:translateY(110%);opacity:0;pointer-events:none;visibility:hidden}
+label{font-size:22px;font-weight:600;line-height:1.4}input{font:600 24px Readex;width:100%;height:60px;border-radius:14px;border:2px solid #ffffff40;background:#0d1120;color:#fff;padding:0 18px;text-align:center}input:focus{outline:0;border-color:#ffc658}input::placeholder{color:#a7adbd;font-weight:400}
+button{font:600 20px Readex;height:60px;border:0;border-radius:14px;background:#ffc658;color:#1a1204;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button.two{background:#ffffff1f;color:#fff}button:active{transform:scale(.98)}
+small{color:#b9bfce;font-size:14px;text-align:center;line-height:1.5}#msg{position:fixed;inset:0;display:none;place-items:center;padding:30px;text-align:center;font-size:20px;line-height:1.6}
+</style>
+<div id="stage"><canvas id="c" aria-label="ألعاب نارية فوق عمّان"></canvas></div>
+<form id="f"><label for="n">لمين بدك تكتب بالسما؟</label><input id="n" maxlength="22" autocomplete="off" placeholder="اكتب الاسم هون" enterkeyhint="go"><button>ولّعها</button><small>الاسم بضل عندك بس. المشهد مرسوم 3D.</small></form>
+<div id="done"><button id="send">ابعث الفيديو</button><button class="two" id="link">ابعث رابط بيفتح على الاسم</button><button class="two" id="again">اسم ثاني</button></div><div id="msg">تلفونك ما بيدعم هالمشهد. جرّب من متصفح أحدث.</div>
+<script type="module">
+import{sky,LEN}from'./sky.js';import{sound}from'./sound.js';
+const $=i=>document.getElementById(i),B=document.body.classList,Q=new URLSearchParams(location.search),reel=Q.has('reel');let S,A,clip,name='',t0=0,mode='idle',raf;
+try{S=await sky($('c'),{width:reel?1080:+(Q.get('w')||720)});}catch(e){console.error(e);$('msg').style.display='grid';throw e}
+window.setName=(n,o)=>S.setName(n,o);window.renderAt=(t,o)=>S.render(t,o);window.LEN=LEN;
+if(reel){B.add('play')}else{
+  const demo=['أمي','عمّان','أبوي','صاحبي'];let d=0;
+  const loop=()=>{raf=requestAnimationFrame(loop);const t=(performance.now()-t0)/1000;if(mode==='idle'){S.render(t,{text:0});if(t>5){S.setName(demo[++d%demo.length]);t0=performance.now()}}else if(mode==='play'){S.render(Math.min(t,LEN));if(t>=LEN)finish()}else S.render(LEN-1.9+Math.sin(t*.4)*.25)};
+  const idle=()=>{mode='idle';S.setName(demo[d%demo.length]);t0=performance.now()};
+  let R;const finish=()=>{mode='end';B.remove('play');B.add('end');if(R?.state==='recording')R.stop()};
+  const go=async n=>{name=n.trim();if(!name){$('n').focus();return}$('n').blur();A??=sound();await A.C.resume();A.stop();clip=null;const{cues}=S.setName(name);B.remove('end');B.add('play');
+    if(window.MediaRecorder&&$('c').captureStream){const type=['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));const parts=[];try{R=new MediaRecorder(new MediaStream([...$('c').captureStream(30).getVideoTracks(),...A.stream.getAudioTracks()]),{mimeType:type,videoBitsPerSecond:9e6});R.ondataavailable=e=>e.data.size&&parts.push(e.data);const me=R;R.onstop=()=>{if(me===R)clip=new File(parts,`tahni-2027.${type.includes('mp4')?'mp4':'webm'}`,{type:type.split(';')[0]});window.clip=clip};R.start(500)}catch(e){console.warn(e);R=null}}
+    mode='play';t0=performance.now();A.play(cues,A.C.currentTime)};
+  $('f').onsubmit=e=>{e.preventDefault();go($('n').value)};$('again').onclick=()=>{B.remove('end');$('n').value='';idle();$('n').focus()};
+  const url=()=>location.origin+location.pathname+'#'+encodeURIComponent(name),say=(b,x)=>{const o=b.textContent;b.textContent=x;setTimeout(()=>b.textContent=o,1800)};
+  $('send').onclick=async()=>{if(!clip)return say($('send'),R===null?'التسجيل مش مدعوم هون':'لحظة، عم يجهز');if(navigator.canShare?.({files:[clip]})){try{await navigator.share({files:[clip]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(clip);a.download=clip.name;a.click();say($('send'),'نزل على جهازك')};
+  $('link').onclick=async()=>{const d={title:'في إشي مكتوب إلك بالسما',url:url()};if(navigator.share){try{await navigator.share(d);return}catch(e){if(e.name==='AbortError')return}}await navigator.clipboard.writeText(url());say($('link'),'الرابط انتسخ')};
+  let got='';try{got=decodeURIComponent(location.hash.slice(1)).slice(0,22)}catch{}
+  if(got){document.querySelector('label').textContent='وصلتك تهنئة، اكبس وشوفها';$('n').value=got;$('f').querySelector('button').textContent='افتحها'}
+  idle();loop();document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'){A.stop();const r=R;R=null;if(r?.state==='recording')r.stop();finish()}});
+}
+window.ready=true;
+</script></html>
