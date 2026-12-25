@@ -1,0 +1,11 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0d12"><title>شوف آرمة محلك | نوفا AI</title><meta name="description" content="اكتب اسم محلك وشوف آرمته مضوية بالليل."><style>
+@font-face{font-family:R;src:url(readex-pro-latin-wght-normal.woff2);font-weight:200 700;unicode-range:U+0000-02FF}@font-face{font-family:R;src:url(readex-pro-arabic-wght-normal.woff2);font-weight:200 700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#0b0d12;color:#f6f1e8;font-family:R,sans-serif}canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;grid-template-columns:minmax(0,1fr);inset:auto 0 0 0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px;max-width:560px;margin:auto}
+.row{display:flex;gap:8px}button,input{font:inherit;border:0;border-radius:14px;min-height:48px}
+input{flex:1;min-width:0;padding:0 16px;font-size:18px;background:#f6f1e8;color:#16130f}input:focus-visible,button:focus-visible{outline:3px solid #ffb84d;outline-offset:2px}
+.s{flex:1;min-width:0;padding:0 4px;background:#1a1d25e6;color:#f6f1e8;font-size:15px}.s[aria-pressed=true]{background:#f6f1e8;color:#16130f;font-weight:600}
+#save{background:#ffb84d;color:#241500;font-weight:600;padding:0 16px;font-size:16px}
+.c{flex:0 1 48px;min-width:44px;height:48px;border-radius:50%;padding:0;background:none;display:grid;place-items:center}.c i{width:30px;height:30px;border-radius:50%;background:var(--c);display:block}.c[aria-pressed=true] i{box-shadow:0 0 0 3px #0b0d12,0 0 0 5.5px #f6f1e8}
+#cs{justify-content:center}</style></head><body><canvas id="g" role="img" aria-label="واجهة محل بالليل وعليها الآرمة. اكبس عليها بتطفي وبتضوي"></canvas>
+<div id="ui"><div class="row" id="cs" role="group" aria-label="لون الضو"></div><div class="row" id="ss" role="group" aria-label="نوع الآرمة"></div><div class="row"><input id="q" maxlength="18" autocomplete="off" enterkeyhint="done" aria-label="اسم محلك" placeholder="اسم محلك"><button id="save">نزّل الصورة</button></div></div><script type="module" src="app.js"></script></body></html>
