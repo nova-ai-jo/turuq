@@ -1,0 +1,23 @@
+// what stands in the sky over one place at one moment. Angles in degrees; az from north through east.
+const R=Math.PI/180,{sin,cos,tan,atan2,asin,sqrt,floor}=Math,m=(x,n=360)=>((x%n)+n)%n;
+export const PLACE={lat:29.576,lon:35.42}; // Wadi Rum village
+export const jd=ms=>ms/864e5+2440587.5;
+const T=j=>(j-2451545)/36525,obl=t=>23.439291-.0130042*t;
+export const lst=(j,lon=PLACE.lon)=>m(280.46061837+360.98564736629*(j-2451545)+.000387933*T(j)**2+lon);
+// J2000 -> date (precession, enough for a drawing: a few arc seconds over 100 years)
+export function prec(ra,de,j){const t=T(j),z1=(2306.2181*t+.30188*t*t)/3600*R,z=(2306.2181*t+1.09468*t*t)/3600*R,h=(2004.3109*t-.42665*t*t)/3600*R,a=ra*R+z1,d=de*R,A=cos(d)*sin(a),B=cos(h)*cos(d)*cos(a)-sin(h)*sin(d),C=sin(h)*cos(d)*cos(a)+cos(h)*sin(d);return[m((atan2(A,B)+z)/R),asin(C)/R]}
+export function altaz(ra,de,j,p=PLACE){const H=(lst(j,p.lon)-ra)*R,d=de*R,f=p.lat*R,x=-cos(d)*sin(H),y=sin(d)*cos(f)-cos(d)*cos(H)*sin(f),z=sin(d)*sin(f)+cos(d)*cos(H)*cos(f);return[asin(z)/R,m(atan2(x,y)/R)]}
+const eq=(l,b,t)=>{const e=obl(t)*R,L=l*R,B=b*R;return[m(atan2(sin(L)*cos(e)-tan(B)*sin(e),cos(L))/R),asin(sin(B)*cos(e)+cos(B)*sin(e)*sin(L))/R]};
+export function sun(j){const t=T(j),M=(357.52911+35999.05029*t)*R,C=(1.914602-.004817*t)*sin(M)+.019993*sin(2*M)+.000289*sin(3*M),l=m(280.46646+36000.76983*t+C);const[ra,de]=eq(l,0,t);return{l,ra,de}}
+// Moon: main terms of Meeus ch. 47 (about 0.1 degree)
+const ML=[[0,0,1,0,6.288774],[2,0,-1,0,1.274027],[2,0,0,0,.658314],[0,0,2,0,.213618],[0,1,0,0,-.185116],[0,0,0,2,-.114332],[2,0,-2,0,.058793],[2,-1,-1,0,.057066],[2,0,1,0,.053322],[2,-1,0,0,.045758],[0,1,-1,0,-.040923],[1,0,0,0,-.03472],[0,1,1,0,-.030383],[2,0,0,-2,.015327],[0,0,1,2,-.012528],[0,0,1,-2,.01098],[4,0,-1,0,.010675],[0,0,3,0,.010034]],
+MB=[[0,0,0,1,5.128122],[0,0,1,1,.280602],[0,0,1,-1,.277693],[2,0,0,-1,.173237],[2,0,-1,1,.055413],[2,0,-1,-1,.046271],[2,0,0,1,.032573],[0,0,2,1,.017198],[2,0,1,-1,.009266],[0,0,2,-1,.008822]];
+export function moon(j,p=PLACE){const t=T(j),D=297.8501921+445267.1114034*t-.0018819*t*t,M=357.5291092+35999.0502909*t,N=134.9633964+477198.8675055*t+.0087414*t*t,F=93.272095+483202.0175233*t-.0036539*t*t,E=1-.002516*t,S=A=>A.reduce((s,[a,b,c,d,k])=>s+k*(b?E:1)*sin((a*D+b*M+c*N+d*F)*R),0);
+ const l=m(218.3164477+481267.88123421*t-.0015786*t*t+S(ML)),b=S(MB),[ra,de]=eq(l,b,t),s=sun(j),el=Math.acos(cos(b*R)*cos((l-s.l)*R));let[alt,az]=altaz(ra,de,j,p);alt-=.95*cos(alt*R); // parallax: the Moon looks up to 1 degree lower from the ground
+ return{ra,de,alt,az,lit:(1-cos(el))/2,age:m(l-s.l)/360}}
+// planets: JPL approximate elements 1800-2050 (arc minutes)
+const P={'عطارد':[.38709927,.20563593,7.00497902,252.2503235,77.45779628,48.33076593,3.7e-7,1.906e-5,-.00594749,149472.67411175,.16047689,-.12534081],'الزهرة':[.72333566,.00677672,3.39467605,181.9790995,131.60246718,76.67984255,3.9e-6,-4.107e-5,-.0007889,58517.81538729,.00268329,-.27769418],E:[1.00000261,.01671123,-1.531e-5,100.46457166,102.93768193,0,5.62e-6,-4.392e-5,-.01294668,35999.37244981,.32327364,0],'المريخ':[1.52371034,.0933941,1.84969142,-4.55343205,-23.94362959,49.55953891,1.847e-5,7.882e-5,-.00813131,19140.30268499,.44441088,-.29257343],'المشتري':[5.202887,.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-1.1607e-4,-1.3253e-4,-.00183714,3034.74612775,.21252668,.20469106],'زحل':[9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-.0012506,-5.0991e-4,.00193609,1222.49362201,-.41897216,-.28867794]};
+function helio(e,t){const[a,ec,i,L,w,O]=[0,1,2,3,4,5].map(k=>e[k]+e[k+6]*t),M=m(L-w+180)-180;let E=M+ec/R*sin(M*R);for(let k=0;k<8;k++)E+=(M-(E-ec/R*sin(E*R)))/(1-ec*cos(E*R));const x=a*(cos(E*R)-ec),y=a*sqrt(1-ec*ec)*sin(E*R),u=(w-O)*R,o=O*R,I=i*R;return[(cos(u)*cos(o)-sin(u)*sin(o)*cos(I))*x+(-sin(u)*cos(o)-cos(u)*sin(o)*cos(I))*y,(cos(u)*sin(o)+sin(u)*cos(o)*cos(I))*x+(-sin(u)*sin(o)+cos(u)*cos(o)*cos(I))*y,sin(u)*sin(I)*x+cos(u)*sin(I)*y]}
+export function planets(j){const t=T(j),e=helio(P.E,t),k=23.43928*R;return Object.keys(P).filter(n=>n!=='E').map(n=>{const h=helio(P[n],t),x=h[0]-e[0],y=h[1]-e[1],z=h[2]-e[2],X=x,Y=cos(k)*y-sin(k)*z,Z=sin(k)*y+cos(k)*z,[ra,de]=prec(m(atan2(Y,X)/R),atan2(Z,sqrt(X*X+Y*Y))/R,j),[alt,az]=altaz(ra,de,j);return{n,ra,de,alt,az}})}
+// local clock in Jordan -> ms UTC, with the real summer-time history from the browser
+export function jordan(y,mo,d,h=21,mi=0){const u=Date.UTC(y,mo-1,d,h,mi),f=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Amman',hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'});let g=u-72e5;for(let i=0;i<2;i++){const q=Object.fromEntries(f.formatToParts(g).map(o=>[o.type,+o.value]));g+=u-Date.UTC(q.year,q.month-1,q.day,q.hour,q.minute)}return g}

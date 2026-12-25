@@ -1,0 +1,38 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>السما ليلة ما انولدت</title><meta name="description" content="اكتب تاريخ ميلادك، وشوف النجوم والقمر فوق وادي رم مثل ما كانوا هديك الليلة. من نوفا AI."><link rel="icon" href="data:,"><meta name="theme-color" content="#060a14">
+<style>
+@font-face{font-family:Readex;src:url(readex-pro-arabic-wght-normal.woff2);font-weight:200 700;unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Readex;src:url(readex-pro-latin-wght-normal.woff2);font-weight:200 700;unicode-range:U+0000-00FF,U+2000-206F}
+*{box-sizing:border-box;margin:0}html,body{height:100%;background:#060a14;color:#fff;font-family:Readex,sans-serif;overflow:hidden}
+canvas{position:fixed;top:0;left:50%;transform:translateX(-50%);height:100%;aspect-ratio:9/16;display:block}
+form,#done{position:fixed;inset-inline:0;bottom:0;margin:auto;max-width:480px;padding:0 20px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px;transition:transform .45s cubic-bezier(.2,0,0,1),opacity .3s}
+form::before{content:"";position:absolute;inset:-80px -40px 0;background:linear-gradient(transparent,#060a14f0 38%);z-index:-1}
+body.play form,body.play #done,body:not(.end) #done,body.end form{transform:translateY(110%);opacity:0;pointer-events:none;visibility:hidden}
+h1{font-size:30px;font-weight:700;line-height:1.35}fieldset{border:0;padding:0;display:grid;grid-template-columns:1fr 1.7fr 1.2fr;gap:8px}#h{grid-template-columns:repeat(3,1fr)}
+select{appearance:none;font:600 19px Readex;height:56px;border-radius:14px;border:2px solid #ffffff40;background:#0d1424;color:#fff;text-align:center;text-align-last:center;width:100%;padding:0 6px}select:focus{outline:0;border-color:#ffcf7a}
+#h label{position:relative}#h input{position:absolute;inset:0;opacity:0;width:100%;height:100%}#h span{display:grid;place-items:center;height:46px;border-radius:12px;background:#ffffff14;font-size:16px;color:#d5dbea}#h :checked+span{background:#ffffff;color:#0a1020;font-weight:600}#h :focus-visible+span{outline:3px solid #ffcf7a}
+button{font:600 20px Readex;height:58px;border:0;border-radius:14px;background:#ffcf7a;color:#1a1204;cursor:pointer}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button.two{background:#0d1424d9;color:#fff}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+small{color:#b9c1d2;font-size:13px;line-height:1.6;text-align:center}small a{color:inherit}#msg{position:fixed;inset:0;display:none;place-items:center;padding:30px;text-align:center;font-size:20px;line-height:1.6}
+</style>
+<canvas id="c" aria-label="السما فوق وادي رم"></canvas>
+<form id="f"><h1>السما ليلة ما انولدت</h1><fieldset aria-label="تاريخ الميلاد"><select id="d" aria-label="اليوم"></select><select id="m" aria-label="الشهر"></select><select id="y" aria-label="السنة"></select></fieldset>
+<fieldset id="h" aria-label="الساعة"><label><input type="radio" name="h" value="21" checked><span>9 المسا</span></label><label><input type="radio" name="h" value="0"><span>نص الليل</span></label><label><input type="radio" name="h" value="3"><span>3 الفجر</span></label></fieldset>
+<button>رجّعني لهديك الليلة</button><small>التاريخ بضل على تلفونك. النجوم والقمر محسوبين لهديك الساعة، والقمر مكبّر. الجبال صورة حقيقية، واتجاهها تقريبي.<br>الصور: <a href="https://commons.wikimedia.org/wiki/File:Wadi_Rum,_Jordan,_Infinite_spaces.jpg">Vyacheslav Argenberg</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>، معدّلة) · <a href="https://www.eso.org/public/images/eso0932a/">ESO/S. Brunier</a> · NASA</small></form>
+<div id="done"><div class="row"><button id="pic">نزّلها صورة</button><button id="vid">نزّلها فيديو</button></div><button class="two" id="again">ليلة ثانية</button></div><div id="msg">تلفونك ما بيدعم هالمشهد. جرّب من متصفح أحدث.</div>
+<script type="module">
+import{sky}from'./sky.js';import{night,MON,LEN}from'./night.js';
+const $=i=>document.getElementById(i),B=document.body.classList,opt=(s,v,t=v)=>s.add(new Option(t,v)),Y=new Date().getFullYear();
+for(let i=1;i<32;i++)opt($('d'),i);MON.forEach((n,i)=>opt($('m'),i+1,n));for(let i=Y;i>=1930;i--)opt($('y'),i);$('d').value=15;$('m').value=7;$('y').value=1998;
+let S,N,mode='idle',t0=0,R,clip;try{S=await sky($('c'),{w:Math.min(1080,Math.round(Math.max(720,innerHeight*devicePixelRatio*9/16))),h:Math.min(1920,Math.round(Math.max(1280,innerHeight*devicePixelRatio)))})}catch(e){console.error(e);$('msg').style.display='grid';throw e}
+const idle=()=>{mode='idle';const n=new Date;N=night(S,{y:n.getFullYear(),m:n.getMonth()+1,d:n.getDate()});t0=performance.now()};
+const loop=()=>{requestAnimationFrame(loop);const t=(performance.now()-t0)/1000;if(mode==='idle')S.render(t,{lines:0,names:0});else{N.film(Math.min(t,LEN));if(mode==='play'&&t>LEN){mode='end';B.remove('play');B.add('end');if(R?.state==='recording')R.stop()}}};
+$('f').onsubmit=e=>{e.preventDefault();const y=+$('y').value,m=+$('m').value,d=Math.min(+$('d').value,new Date(Date.UTC(y,m,0)).getUTCDate());$('d').value=d;N=night(S,{y,m,d,h:+document.querySelector('[name=h]:checked').value});window.N=N;B.remove('end');B.add('play');clip=null;
+  if(window.MediaRecorder&&$('c').captureStream){const type=['video/mp4;codecs=avc1.42E01F','video/mp4','video/webm;codecs=vp9','video/webm'].find(x=>MediaRecorder.isTypeSupported(x)),parts=[];try{const r=R=new MediaRecorder($('c').captureStream(30),{mimeType:type,videoBitsPerSecond:9e6});r.ondataavailable=e=>e.data.size&&parts.push(e.data);r.onstop=()=>{if(r===R)clip=window.clip=new File(parts,'laylet-miladi.'+(type.includes('mp4')?'mp4':'webm'),{type:type.split(';')[0]})};r.start(500)}catch(e){console.warn(e);R=null}}else R=null;
+  mode='play';t0=performance.now()};
+const say=(b,x)=>{const o=b.textContent;b.textContent=x;setTimeout(()=>b.textContent=o,1800)},give=async(f,b)=>{if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();say(b,'نزلت عندك')};
+$('pic').onclick=()=>$('c').toBlob(b=>give(new File([b],'laylet-miladi.jpg',{type:'image/jpeg'}),$('pic')),'image/jpeg',.93);
+$('vid').onclick=()=>clip?give(clip,$('vid')):say($('vid'),R===null?'التسجيل مش مدعوم هون':'لحظة، عم يجهز');
+$('again').onclick=()=>{B.remove('end');idle()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'){const r=R;R=null;if(r?.state==='recording')r.stop();mode='end';B.remove('play');B.add('end')}});
+idle();loop();window.ready=true;
+</script></html>
