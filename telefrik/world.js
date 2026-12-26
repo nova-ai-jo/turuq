@@ -18,6 +18,8 @@ function terrain(scene){
  const mk=(x0,x1,nx,z0,z1,nz)=>{const g=new T.PlaneGeometry(1,1,nx,nz),p=g.attributes.position,uv=g.attributes.uv,col=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const u=p.getX(i)+.5,v=p.getY(i)+.5,z=z0+(z1-z0)*v,x=x0+(x1-x0)*u+tx(z);const y=H(x,z);p.setXYZ(i,x,y,z);uv.setXY(i,x/7,z/7);const s=.72+fb(x*.06,z*.06)*.8+fb(x*.9,z*.9,2)*.35,gr=ss(-.05,.22,fb(x*.02+9,z*.02));col.set([s*(1.05-gr*.16),s*(.93-gr*.02),s*(.74-gr*.18)],i*3)}
   g.setAttribute('color',new T.BufferAttribute(col,3));g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({map:load('a/rock_2.jpg'),bumpMap:load('a/rock_2.jpg',0,false),bumpScale:6,vertexColors:true,roughness:1,side:T.DoubleSide}));m.receiveShadow=true;m.castShadow=true;scene.add(m)};
  mk(-460,420,lt(300,150),-260,900,lt(380,180))}
+// the phone page draws a coarser hill: trees stand on the hill that is drawn, not on the exact one
+const GH=(x,z)=>{if(!LT)return H(x,z);const dx=880/150,dz=1160/180,u=(x+460)/dx,v=(z+260)/dz,i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,h=(p,q)=>H(-460+p*dx,-260+q*dz);return Math.min(H(x,z),h(i,j)*(1-a)*(1-b)+h(i+1,j)*a*(1-b)+h(i,j+1)*(1-a)*b+h(i+1,j+1)*a*b)-.35};
 function trees(scene){
  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');for(let i=0;i<150;i++){const a=R()*6.28,d=Math.sqrt(R())*108,X=128+Math.cos(a)*d,Y=128+Math.sin(a)*d;x.fillStyle=`hsl(${66+R()*28},${16+R()*16}%,${15+R()*20}%)`;x.save();x.translate(X,Y);x.rotate(R()*6);x.beginPath();x.ellipse(0,0,4+R()*4,13+R()*9,0,0,7);x.fill();x.restore()}
  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const lm=new T.MeshStandardMaterial({map:t,alphaTest:.45,side:2,roughness:.9}),bm=new T.MeshStandardMaterial({color:'#4b3b2c',roughness:1});
@@ -25,8 +27,8 @@ function trees(scene){
  const ball=()=>{const a=R()*6.28,b=Math.acos(2*R()-1),r=.62+.38*Math.cbrt(R());const lob=1+.28*Math.sin(a*3+b*4);return[Math.sin(b)*Math.cos(a)*r*2.4*lob,3.9+Math.cos(b)*r*1.9*lob,Math.sin(b)*Math.sin(a)*r*2.4*lob]};
  const cyp=()=>{const h=R(),a=R()*6.28,r=.85*Math.pow(1-h,.6)*(.5+.5*R())*(.5+Math.min(1,h*6)*.5);return[Math.cos(a)*r,.6+h*8.2,Math.sin(a)*r]};
  const A=[],B=[],cs=['#fff','#dfe3c4','#c9d2ae','#eadfb8'];
- for(let i=0;i<210;i++){const near=i<60,z=near?-40+R()*240:-300+R()*900,d=near?-(9+R()*34):-(50+R()*380),X=tx(z)+d,s=.7+R()*.75;(R()<.68?A:B).push({x:X,y:H(X,z)-.2,z,s,ry:R()*6,c:cs[R()*4|0]})}for(let i=0;i<50;i++){const z=-60+R()*420,X=tx(z)+20+R()*90;(R()<.5?A:B).push({x:X,y:H(X,z)-.2,z,s:.7+R()*.7,ry:R()*6,c:cs[R()*4|0]})}
- for(const l of[A,B])for(let i=l.length;i--;)if(free(l[i].x,l[i].z))l.splice(i,1);scene.add(inst(mk(lt(420,190),ball,lt(.95,1.35)),lm,A),inst(new T.CylinderGeometry(.10,.2,4.2,8).translate(0,2,0),bm,A),inst(mk(lt(420,170),cyp,lt(.75,1.1)),lm,B))}
+ for(let i=0;i<210;i++){const near=i<60,z=near?-40+R()*240:-300+R()*900,d=near?-(9+R()*34):-(50+R()*380),X=tx(z)+d,s=.7+R()*.75;(R()<.68?A:B).push({x:X,y:GH(X,z)-.2,z,s,ry:R()*6,c:cs[R()*4|0]})}for(let i=0;i<50;i++){const z=-60+R()*420,X=tx(z)+20+R()*90;(R()<.5?A:B).push({x:X,y:GH(X,z)-.2,z,s:.7+R()*.7,ry:R()*6,c:cs[R()*4|0]})}
+ for(const l of[A,B])for(let i=l.length;i--;)if(l[i].z<-246||free(l[i].x,l[i].z))l.splice(i,1);scene.add(inst(mk(lt(420,190),ball,lt(.95,1.35)),lm,A),inst(new T.CylinderGeometry(.10,.2,4.2,8).translate(0,2,0),bm,A),inst(mk(lt(420,170),cyp,lt(.75,1.1)),lm,B))}
 export const TOPS=[];export const topAt=(x,z,r=3)=>{let y=H(x,z);for(const q of TOPS)if(Math.abs(q[0]-x)<q[2]+r&&Math.abs(q[1]-z)<q[2]+r&&q[3]>y)y=q[3];return y};
 export const ROOF={x:44,z:-6,w:12,d:10,y:0};
 export const NIGHT=[];

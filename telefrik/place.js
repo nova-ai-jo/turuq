@@ -10,11 +10,15 @@ export function temple(sc){const mat=new T.MeshStandardMaterial({map:ld('a/rock_
  put(B(23,.9,12),-1,-.05,0);put(B(20,.5,9.6),-1,.65,0);
  const y0=.9;const old=L.length;for(const x of[-5,-.8,3.4])col(x,-3,10.2);for(let i=old;i<L.length;i++)L[i].translate(0,y0-.4+.4,0);
  put(B(10.6,.95,1.5),-.7,y0+.5+10.2+.75,-3);put(B(8.0,.62,1.75),-1.4,y0+.5+10.2+1.55,-3);
- const k=L.length;col(-9.4,-3,3.1,false);col(-9.2,3,1.9,false);col(3.4,3,4.4,false);for(let i=k;i<L.length;i++)L[i].translate(0,y0,0);
- for(let i=0;i<17;i++){const a=i*2.4,r=9+((i*37)%60)/9,x=Math.cos(a)*r*1.25,z=Math.sin(a)*r*.8;if(i%3)put(B(.8+(i%4)*.35,.6+(i%2)*.3,.7+(i%3)*.3),x,.3,z,a);else put(rough(new T.CylinderGeometry(.74,.74,1.4,28,3),.02),x,.72,z,a,Math.PI/2)}
+ const k=L.length;col(-9.2,3,1.9,false);col(-3.4,3,2.7,false);for(let i=k;i<L.length;i++)L[i].translate(0,y0,0);
+ for(let i=0;i<17;i++){const a=i*2.4,r=9+((i*37)%60)/9,x=Math.cos(a)*r*1.25,z=Math.sin(a)*r*.8;if(i%3)put(B(.8+(i%4)*.35,.6+(i%2)*.3,.7+(i%3)*.3),x,.14,z,a);else put(rough(new T.CylinderGeometry(.74,.74,1.4,28,3),.02),x,.5,z,a,Math.PI/2)}
  for(const g of L)g.translate(-X,0,-Z).rotateY(-.98).translate(X,0,Z);
- // foundations of old rooms, low walls half in the earth
- for(let i=0;i<26;i++){const x=14+(i%7)*4.4+Math.sin(i*5)*1.4,z=-13+(i/7|0)*5.6+Math.cos(i*3)*1.2,h=.5+((i*7)%5)*.16;put(B(3.9,h,.62),x,h/2-.12,z);if(i%2)put(B(.62,h*1.1,3.4),x+1.9,h/2-.12,z+1.7)}for(let i=0;i<60;i++){const a=i*2.4,r=8+((i*31)%200)/7,x=Math.cos(a)*r+14,z=Math.sin(a)*r*.7-6,k=.18+((i*13)%7)*.07;put(B(k*1.5,k,k*1.2),x,k*.3+H(TEMPLE[0]+x,TEMPLE[1]+z)-flatY,z,a)}
+ // foundations of old rooms: low walls of worn field stones, sunk in the earth
+ let q=11;const rn=()=>{q=(q*48271)%2147483647;return q/2147483647};
+ const rock=(w,h,d,k=.09)=>{const g=new T.IcosahedronGeometry(1,LT?1:3),p=g.attributes.position,f=v=>Math.sign(v)*Math.pow(Math.abs(v),.55),a=rn()*9,b=rn()*9;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+k*(Math.sin(x*3+a)+Math.sin(y*4+b)+Math.sin(z*3.5-a));p.setXYZ(i,f(x)*w*.55*n,f(y)*h*.55*n,f(z)*d*.55*n)}g.computeVertexNormals();return g};
+ const gy=(x,z)=>H(X+x,Z+z)-flatY,wall=(x0,z0,x1,z1)=>{const l=Math.hypot(x1-x0,z1-z0),a=-Math.atan2(z1-z0,x1-x0);for(let s=0;s<l;){const w=.55+rn()*.6,t=(s+w/2)/l,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,h=.42+rn()*.2,g=gy(x,z);if(rn()>.09)put(rock(w*1.02,h,.72+rn()*.22),x,g+h*.18,z,a+(rn()-.5)*.14);if(rn()>.52)put(rock(w*.9,h*.85,.62),x+(rn()-.5)*.1,g+h*.78,z,a+(rn()-.5)*.3);s+=w}};
+ for(const r of[[13,-9.5,21,-3],[21,-8,29,-3],[15,2.5,25,9]]){const[a,b,c,d]=r;wall(a,b,c,b);wall(a,d,a+(c-a)*.36,d);wall(a+(c-a)*.62,d,c,d);wall(a,b,a,d);if(a!=13)wall(c,b,c,d)}
+ for(let i=0;i<46;i++){const a=i*2.4,r=8+((i*31)%200)/7,x=Math.cos(a)*r+14,z=Math.sin(a)*r*.7-6,k=.22+rn()*rn()*.6;put(rock(k*1.5,k,k*1.2,.14),x,gy(x,z)+k*.08,z,a)}
  const o=new T.Mesh(MG(L),mat);o.castShadow=o.receiveShadow=true;sc.add(o);return o}
 const spr=()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(255,255,255,1)');q.addColorStop(.16,'rgba(255,255,255,.75)');q.addColorStop(.4,'rgba(255,255,255,.16)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new T.CanvasTexture(c)};
 export function lamps(sc,extra){const P=[],C=[],c=new T.Color,add=(x,y,z,k)=>{P.push(x,y,z);c.set(k);C.push(c.r*2.6,c.g*2.6,c.b*2.6)};
