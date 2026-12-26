@@ -1,8 +1,8 @@
 import*as T from'three';import{sea,air,PL,H}from'./world.js';import{U,net,pass,shafts,lens}from'./water.js';
 export async function build(cv,W=1080,Hh=1920){const LITE=!!globalThis.LITE,r=new T.WebGLRenderer({canvas:cv,antialias:false,preserveDrawingBuffer:true});r.setPixelRatio(1);r.setSize(W,Hh,false);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.toneMapping=T.NoToneMapping;
  const cam=new T.PerspectiveCamera(80,W/Hh,.06,14000),wc=new T.PerspectiveCamera(80,W/Hh,.05,600);
- const S=await sea(),A=air(),RT=(d)=>new T.WebGLRenderTarget(W,Hh,{type:T.HalfFloatType,samples:LITE?0:4,...(d?{depthTexture:new T.DepthTexture(W,Hh)}:{})});const ra=RT(),rw=RT(1),r2=new T.WebGLRenderTarget(W,Hh,{type:T.HalfFloatType});const V=new T.Vector3,F=new T.Vector3;const bp=new T.Vector3(11.5,0,16);
- const draw=(t,c)=>{const bob=.05*Math.sin(t*1.7);for(const b of[S.bt,A.bt]){b.position.set(bp.x,bob,bp.z);b.rotation.set(.03*Math.sin(t*1.3),2.5,.025*Math.sin(t*1.9+1))}
+ const S=await sea(),A=air(),RT=(d)=>new T.WebGLRenderTarget(W,Hh,{type:T.HalfFloatType,samples:LITE?0:4,...(d?{depthTexture:new T.DepthTexture(W,Hh)}:{})});const ra=RT(),rw=RT(1),r2=new T.WebGLRenderTarget(W,Hh,{type:T.HalfFloatType});const V=new T.Vector3,F=new T.Vector3;const bp=new T.Vector3(22,0,24.8);
+ const draw=(t,c)=>{const bob=.05*Math.sin(t*1.7);for(const b of[S.bt,A.bt]){b.position.set(bp.x,bob,bp.z);b.rotation.set(.03*Math.sin(t*1.3),2.3,.025*Math.sin(t*1.9+1))}
   cam.fov=c.fov??80;cam.position.copy(c.p);cam.up.set(c.roll??0,1,0);cam.lookAt(c.l);cam.updateProjectionMatrix();cam.updateMatrixWorld();
   // where the sea crosses the glass in front of the lens
   cam.getWorldDirection(F);F.y=0;F.normalize();V.copy(c.p).addScaledVector(F,.42);V.y=0;V.project(cam);const line=V.y*.5+.5,mix=line<1.04&&line>-.3;
