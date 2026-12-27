@@ -1,0 +1,23 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="icon" href="data:,"><title>بسّة الشاورما</title>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#17120e;touch-action:none;user-select:none;-webkit-user-select:none}
+#w{position:absolute;left:50%;top:50%;width:1080px;height:960px;transform-origin:0 0;overflow:hidden;font-family:"Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;color:#fff}
+canvas{position:absolute;inset:0;width:1080px;height:960px;display:block}
+#h{position:absolute;inset:0;pointer-events:none;text-shadow:0 2px 10px #2a1405cc,0 1px 2px #2a140599}
+.b{position:absolute;top:34px}.b small{display:block;font-size:23px;font-weight:600;opacity:.95;line-height:1.2}
+.b b{display:block;font-size:58px;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+#sc{right:42px}#dg{left:42px;text-align:left}#dg b span{font-size:27px;font-weight:700;letter-spacing:0;margin-right:7px}
+#mt{left:0;right:0;text-align:center}#sl{display:flex;justify-content:center;gap:3px;margin-top:9px;direction:ltr}
+#sl i{width:13px;height:34px;border-radius:5px;background:linear-gradient(90deg,#7a3312,#c8743a 45%,#6a2a0e);box-shadow:0 2px 5px #0006;transition:.2s}#sl i.x{background:#fff3;box-shadow:none}
+#pp{position:absolute;left:0;right:0;top:172px;text-align:center;font-weight:900;font-size:74px;line-height:1.1;color:#fff}
+#pp small{display:block;font-size:34px;font-weight:700;color:#ffd98a}
+#ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:92px;text-align:center;background:linear-gradient(#0000 35%,#1c0d04d9)}
+#ov h1{font-size:104px;font-weight:900;line-height:1.15}#ov p{font-size:34px;font-weight:600;margin-top:10px}#ov em{font-style:normal;margin-top:30px;background:#ffc65c;color:#3a1c06;text-shadow:none;font-size:38px;font-weight:800;padding:14px 46px 20px;border-radius:18px}
+#ld{position:absolute;inset:0;background:#17120e;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script></head>
+<body><div id="w"><canvas id="c" width="1080" height="960"></canvas>
+<div id="h"><div class="b" id="sc"><small>النقاط</small><b>0</b></div><div class="b" id="mt"><small>اللحمة عالسيخ</small><div id="sl"></div></div><div class="b" id="dg"><small>الكلاب وراك</small><b></b></div><div id="pp"></div>
+<div id="ov"><h1></h1><p></p><p></p><em></em></div></div><div id="ld">لحظة، البسّة بتسرق السيخ...</div></div>
+<script type="module">const go = () => setTimeout(() => import("./main.js"), 60); document.readyState === "complete" ? go() : addEventListener("load", go);</script></body></html>

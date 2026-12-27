@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>سرقة السيخ من جبل عمّان</title>
+<style>
+  html,body{margin:0;height:100%;background:#0c0a10;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+  #wrap{position:fixed;left:0;right:0;top:0;bottom:0;margin:auto;
+        width:min(100vw,calc(100vh*1.125));height:min(100vh,calc(100vw/1.125));}
+  #wrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+  #hud{pointer-events:none}
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" width="1080" height="960"></canvas>
+  <canvas id="hud" width="1080" height="960"></canvas>
+</div>
+<script type="module">
+import * as THREE from 'three';
+
+const W = 1080, H_ = 960;
+const DT = 1 / 60;
+const SEED0 = 20261227;
+const STEP_H = 0.42, STEP_D = 0.95, TILE_W = 6, LANE_W = 1.2;
+const JUMP_T = 0.7, JUMP_APEX = 1.6;
+const GAP0 = 3.2, GAP_MAX = 5, HIT_GAP = 0.9, MEAT_GAIN = 0.3, CATCH = 0.8;
+const OBS_TOP = [1.05, 0.9, 1.0];
+const POOL_OBS = 64, POOL_MEAT = 32, POOL_STAIR = 80, POOL_HOUSE = 20, POOL_LAMP = 24;
+
+/* ---------- seeded helpers ---------- */
+let seed = SEED0;
+function rnd() {
+  seed = (seed + 0x6D2B79F5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function hash(n) { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+function mod(a, n) { return ((a % n) + n) % n; }
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function lcg(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+/* ---------- renderer / scene ---------- */
+const canvas = document.getElementById('c');
+const hudCtx = document.getElementById('hud').getContext('2d');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H_, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(52, W / H_, 0.1, 150);
+
+function mkTex(w, h, fn) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  fn(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+{
+  const c = document.createElement('canvas'); c.width = 4; c.height = 512;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0, '#2d3f68');
+  gr.addColorStop(0.42, '#7d6f9a');
+  gr.addColorStop(0.62, '#e9a07a');
+  gr.addColorStop(0.72, '#ffd7a0');
+  gr.addColorStop(1, '#c98f6c');
+  g.fillStyle = gr; g.fillRect(0, 0, 4, 512);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  scene.background = t;
+}
+scene.fog = new THREE.Fog(0xd9a07c, 24, 95);
+
+const stoneTex = mkTex(256, 256, (g, w, h) => {
+  const r = lcg(7);
+  g.fillStyle = '#eadfc8'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 3000; i++) {
+    const x = r() * w, y = r() * h;
+    g.fillStyle = r() < 0.5 ? 'rgba(150,120,80,0.10)' : 'rgba(255,255,255,0.12)';
+    g.fillRect(x, y, 1 + r() * 2.5, 1 + r() * 2.5);
+  }
+  g.strokeStyle = 'rgba(120,95,65,0.18)'; g.lineWidth = 2;
+  for (let y = 0; y < h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+});
+const facadeTex = mkTex(256, 512, (g, w, h) => {
+  const r = lcg(11);
+  g.fillStyle = '#dcc7a0'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 4000; i++) {
+    g.fillStyle = r() < 0.5 ? 'rgba(140,110,70,0.08)' : 'rgba(255,250,235,0.10)';
+    g.fillRect(r() * w, r() * h, 2, 2);
+  }
+  g.strokeStyle = 'rgba(120,90,55,0.16)'; g.lineWidth = 2;
+  for (let y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 2; col++) {
+      const x = 26 + col * 110, y = 30 + row * 120;
+      g.fillStyle = '#b9a582'; g.fillRect(x - 10, y + 78, 84, 8);
+      g.strokeStyle = '#3b3f46'; g.lineWidth = 2;
+      for (let k = 0; k <= 8; k++) { g.beginPath(); g.moveTo(x - 10 + k * 10.5, y + 46); g.lineTo(x - 10 + k * 10.5, y + 78); g.stroke(); }
+      g.beginPath(); g.moveTo(x - 10, y + 46); g.lineTo(x + 74, y + 46); g.stroke();
+      const lit = r() < 0.3;
+      const gr = g.createLinearGradient(0, y, 0, y + 70);
+      if (lit) { gr.addColorStop(0, '#ffd98a'); gr.addColorStop(1, '#d9913f'); }
+      else { gr.addColorStop(0, '#3a5a7e'); gr.addColorStop(1, '#1c2a42'); }
+      g.fillStyle = gr; g.fillRect(x, y + 8, 64, 70);
+      g.fillStyle = '#2f5d8a'; g.fillRect(x - 14, y + 8, 12, 70); g.fillRect(x + 66, y + 8, 12, 70);
+      g.fillStyle = 'rgba(20,20,30,0.35)'; g.fillRect(x + 31, y + 8, 2, 70);
+    }
+  }
+});
+const tabbyTex = mkTex(128, 128, (g, w, h) => {
+  g.fillStyle = '#e58a2e'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(90,40,10,0.7)'; g.lineWidth = 7;
+  for (let x = 0; x < w + 20; x += 22) { g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 8, 30, x - 8, 60, x + 4, h); g.stroke(); }
+  g.fillStyle = 'rgba(255,235,200,0.45)'; g.fillRect(0, h * 0.72, w, h * 0.28);
+});
+const glowTex = mkTex(64, 64, (g, w, h) => {
+  const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+});
+
+const M = {
+  stone: new THREE.MeshStandardMaterial({ map: stoneTex, roughness: 0.92 }),
+  facade: new THREE.MeshStandardMaterial({ map: facadeTex, roughness: 0.9 }),
+  tank: new THREE.MeshStandardMaterial({ color: 0x6e5235, roughness: 0.8 }),
+  terra: new THREE.MeshStandardMaterial({ color: 0xb9572f, roughness: 0.85 }),
+  leaf: new THREE.MeshStandardMaterial({ color: 0x3f7a3a, roughness: 0.9 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0xa06d3c, roughness: 0.8 }),
+  barrel: new THREE.MeshStandardMaterial({ color: 0x5b3b22, roughness: 0.7 }),
+  band: new THREE.MeshStandardMaterial({ color: 0x9aa0a6, roughness: 0.4, metalness: 0.6 }),
+  iron: new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.5, metalness: 0.5 }),
+  meat: new THREE.MeshStandardMaterial({ color: 0x9a4520, roughness: 0.5, emissive: 0x2a0d02 }),
+  skewer: new THREE.MeshStandardMaterial({ color: 0xe2e4e8, roughness: 0.35, metalness: 0.2, emissive: 0x2a2a2a }),
+  cat: new THREE.MeshStandardMaterial({ map: tabbyTex, roughness: 0.8 }),
+  catWhite: new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.8 }),
+  pink: new THREE.MeshStandardMaterial({ color: 0xd98c8c, roughness: 0.7 }),
+  eye: new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.3 }),
+  dogA: new THREE.MeshStandardMaterial({ color: 0x8a5a2e, roughness: 0.9 }),
+  dogB: new THREE.MeshStandardMaterial({ color: 0x2e2a27, roughness: 0.9 }),
+  lampBulb: new THREE.MeshBasicMaterial({ color: 0xffe2a0 }),
+  glow: new THREE.SpriteMaterial({ map: glowTex, color: 0xffc978, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }),
+  sun: new THREE.SpriteMaterial({ map: glowTex, color: 0xffb860, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }),
+};
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xbcd0ea, 0x6b5440, 1.0));
+const sun = new THREE.DirectionalLight(0xffc98a, 2.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 70 });
+sun.shadow.bias = -0.0006;
+sun.shadow.normalBias = 0.02;
+scene.add(sun); scene.add(sun.target);
+const sunDisk = new THREE.Sprite(M.sun); sunDisk.scale.set(16, 16, 1); sunDisk.position.set(30, 24, -140);
+scene.add(sunDisk);
+
+/* ---------- stairs ---------- */
+const stairGeo = new THREE.BoxGeometry(TILE_W, 6, STEP_D * 1.02);
+const stairs = [];
+for (let i = 0; i < POOL_STAIR; i++) {
+  const m = new THREE.Mesh(stairGeo, M.stone);
+  m.receiveShadow = true;
+  scene.add(m); stairs.push(m);
+}
+
+/* ---------- houses (both sides) ---------- */
+const houseGeo = new THREE.BoxGeometry(1, 1, 1);
+const tankGeo = new THREE.CylinderGeometry(0.55, 0.55, 1.3, 14);
+const houses = [[], []];
+for (let s = 0; s < 2; s++) {
+  for (let i = 0; i < POOL_HOUSE; i++) {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(houseGeo, M.facade);
+    body.castShadow = true; body.receiveShadow = true;
+    const tank = new THREE.Mesh(tankGeo, M.tank);
+    tank.castShadow = true;
+    g.add(body, tank);
+    scene.add(g);
+    houses[s].push({ g, body, tank });
+  }
+}
+
+/* ---------- street lamps ---------- */
+const lampPoleGeo = new THREE.CylinderGeometry(0.05, 0.07, 2.9, 8);
+const lampBulbGeo = new THREE.SphereGeometry(0.16, 10, 8);
+const lamps = [[], []];
+for (let s = 0; s < 2; s++) {
+  for (let i = 0; i < POOL_LAMP; i++) {
+    const g = new THREE.Group();
+    const pole = new THREE.Mesh(lampPoleGeo, M.iron); pole.position.y = 1.45;
+    const bulb = new THREE.Mesh(lampBulbGeo, M.lampBulb); bulb.position.y = 2.95;
+    const glow = new THREE.Sprite(M.glow); glow.scale.set(2.6, 2.6, 1); glow.position.y = 2.95;
+    g.add(pole, bulb, glow);
+    scene.add(g);
+    lamps[s].push(g);
+  }
+}
+
+/* ---------- obstacles: pot / crate / barrel ---------- */
+const obsPool = [];
+for (let i = 0; i < POOL_OBS; i++) {
+  const g = new THREE.Group();
+  const pot = new THREE.Group();
+  const potBody = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.26, 0.6, 16), M.terra); potBody.position.y = 0.3;
+  const plant = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), M.leaf); plant.position.y = 0.75; plant.scale.y = 0.7;
+  pot.add(potBody, plant);
+  const crate = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), M.wood); crate.position.y = 0.45;
+  const barrel = new THREE.Group();
+  const bBody = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.42, 1.0, 16), M.barrel); bBody.position.y = 0.5;
+  const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.06, 16), M.band); b1.position.y = 0.22;
+  const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.06, 16), M.band); b2.position.y = 0.78;
+  barrel.add(bBody, b1, b2);
+  g.add(pot, crate, barrel);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  scene.add(g);
+  obsPool.push({ g, parts: [pot, crate, barrel] });
+}
+
+/* ---------- meat pieces on the ground ---------- */
+const meatGeo = new THREE.SphereGeometry(0.2, 12, 10);
+const meatPool = [];
+for (let i = 0; i < POOL_MEAT; i++) {
+  const m = new THREE.Mesh(meatGeo, M.meat);
+  m.scale.set(1.2, 0.8, 1); m.castShadow = true;
+  scene.add(m); meatPool.push(m);
+}
+
+/* ---------- the cat with the skewer ---------- */
+function mesh(geo, mat) { const m = new THREE.Mesh(geo, mat); m.castShadow = true; return m; }
+function makeCat() {
+  const g = new THREE.Group();
+  const torso = mesh(new THREE.SphereGeometry(0.45, 24, 16), M.cat);
+  torso.scale.set(0.95, 0.85, 1.75); torso.position.set(0, 0.62, 0);
+  g.add(torso);
+  const head = new THREE.Group(); head.position.set(0, 0.98, -0.98);
+  const skull = mesh(new THREE.SphereGeometry(0.33, 24, 16), M.cat);
+  const muzzle = mesh(new THREE.SphereGeometry(0.16, 16, 12), M.catWhite);
+  muzzle.position.set(0, -0.1, -0.25); muzzle.scale.set(1.2, 0.8, 1);
+  const nose = mesh(new THREE.SphereGeometry(0.05, 10, 8), M.pink); nose.position.set(0, -0.02, -0.41);
+  const eyeL = mesh(new THREE.SphereGeometry(0.055, 10, 8), M.eye); eyeL.position.set(-0.14, 0.08, -0.29);
+  const eyeR = mesh(new THREE.SphereGeometry(0.055, 10, 8), M.eye); eyeR.position.set(0.14, 0.08, -0.29);
+  const earL = mesh(new THREE.ConeGeometry(0.11, 0.26, 12), M.cat); earL.position.set(-0.2, 0.34, 0); earL.rotation.z = 0.2;
+  const earR = mesh(new THREE.ConeGeometry(0.11, 0.26, 12), M.cat); earR.position.set(0.2, 0.34, 0); earR.rotation.z = -0.2;
+  head.add(skull, muzzle, nose, eyeL, eyeR, earL, earR);
+  // skewer comes out of the mouth and points forward (-z)
+  const skew = new THREE.Group(); skew.position.set(0, -0.12, -0.45);
+  const rod = mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 10).rotateX(Math.PI / 2), M.skewer);
+  rod.position.z = -1.3;
+  skew.add(rod);
+  const chunks = [];
+  for (let i = 0; i < 10; i++) {
+    const c = mesh(new THREE.SphereGeometry(0.17, 12, 10), M.meat);
+    c.scale.set(1.15, 0.9, 1); c.position.set((i % 2 ? 0.02 : -0.02), 0.02, -0.5 - i * 0.22);
+    skew.add(c); chunks.push(c);
+  }
+  head.add(skew);
+  g.add(head);
+  const legs = [];
+  for (const [x, z] of [[-0.22, -0.5], [0.22, -0.5], [-0.22, 0.5], [0.22, 0.5]]) {
+    const p = new THREE.Group(); p.position.set(x, 0.5, z);
+    const leg = mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.5, 10), M.cat); leg.position.y = -0.25;
+    const paw = mesh(new THREE.SphereGeometry(0.1, 10, 8), M.catWhite); paw.position.set(0, -0.5, -0.03);
+    p.add(leg, paw); g.add(p); legs.push(p);
+  }
+  const tail = new THREE.Group(); tail.position.set(0, 0.75, 0.9);
+  const tc = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.25, 0.25),
+    new THREE.Vector3(0, 0.55, 0.35), new THREE.Vector3(0, 0.78, 0.1)]);
+  tail.add(mesh(new THREE.TubeGeometry(tc, 20, 0.07, 8, false), M.cat));
+  g.add(tail);
+  return { g, torso, head, skew, chunks, legs, tail };
+}
+const cat = makeCat();
+scene.add(cat.g);
+
+/* ---------- the chasers (dogs) ---------- */
+function makeDog(mat) {
+  const g = new THREE.Group();
+  g.scale.setScalar(0.85);
+  const body = mesh(new THREE.BoxGeometry(0.62, 0.5, 1.1), mat); body.position.y = 0.85;
+  const head = mesh(new THREE.BoxGeometry(0.42, 0.4, 0.42), mat); head.position.set(0, 1.15, -0.72);
+  const snout = mesh(new THREE.BoxGeometry(0.22, 0.18, 0.3), mat); snout.position.set(0, 1.08, -1.0);
+  const nose = mesh(new THREE.BoxGeometry(0.08, 0.08, 0.06), M.eye); nose.position.set(0, 1.1, -1.16);
+  const earL = mesh(new THREE.BoxGeometry(0.12, 0.22, 0.1), M.dogB); earL.position.set(-0.16, 1.44, -0.66);
+  const earR = mesh(new THREE.BoxGeometry(0.12, 0.22, 0.1), M.dogB); earR.position.set(0.16, 1.44, -0.66);
+  const tail = new THREE.Group(); tail.position.set(0, 1.0, 0.6);
+  const tl = mesh(new THREE.CylinderGeometry(0.06, 0.03, 0.6, 8), mat); tl.position.y = 0.25; tl.rotation.x = -0.8;
+  tail.add(tl);
+  g.add(body, head, snout, nose, earL, earR, tail);
+  const legs = [];
+  for (const [x, z] of [[-0.2, -0.35], [0.2, -0.35], [-0.2, 0.35], [0.2, 0.35]]) {
+    const p = new THREE.Group(); p.position.set(x, 0.6, z);
+    const leg = mesh(new THREE.BoxGeometry(0.16, 0.6, 0.16), mat); leg.position.y = -0.3;
+    p.add(leg); g.add(p); legs.push(p);
+  }
+  scene.add(g);
+  return { g, legs, tail };
+}
+const dogs = [makeDog(M.dogA), makeDog(M.dogB), makeDog(M.dogA)];
+
+/* ---------- simulation state ---------- */
+let S = null;
+let filming = false;
+
+function resetSim() {
+  seed = SEED0;
+  S = {
+    n: 0, t: 0, dist: 0, speed: 9, lane: 1, catX: 0, baseY: 0,
+    jumping: false, jumpT: 0, jumpH: 0,
+    gap: GAP0, meat: 3, over: false, hitFlash: 0, hits: 0,
+    genRow: 0, obs: [], meats: [], nextId: 0, nextMeatId: 0,
+    pendL: false, pendR: false, pendJ: false,
+  };
+}
+resetSim();
+
+function genUpTo(row) {
+  while (S.genRow <= row) {
+    const r = S.genRow++;
+    if (r < 6) continue;
+    if (rnd() < 0.42) {
+      const n = rnd() < 0.2 ? 2 : 1;
+      const lanes = [0, 1, 2];
+      for (let i = 2; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const tmp = lanes[i]; lanes[i] = lanes[j]; lanes[j] = tmp; }
+      for (let i = 0; i < n; i++) {
+        S.obs.push({ id: S.nextId++, row: r, lane: lanes[i], type: Math.floor(rnd() * 3), checked: false, hit: false });
+      }
+      if (n === 1 && rnd() < 0.5) {
+        const free = [0, 1, 2].filter(l => l !== lanes[0]);
+        S.meats.push({ id: S.nextMeatId++, row: r, lane: free[Math.floor(rnd() * 2)], got: false });
+      }
+    } else if (rnd() < 0.18) {
+      S.meats.push({ id: S.nextMeatId++, row: r, lane: Math.floor(rnd() * 3), got: false });
+    }
+  }
+}
+
+function autopilot() {
+  const v = S.speed;
+  const near = [1e9, 1e9, 1e9];
+  for (const o of S.obs) {
+    if (o.hit) continue;
+    const dA = o.row * STEP_D - S.dist;
+    if (dA > -0.4 && dA < near[o.lane]) near[o.lane] = dA;
+  }
+  if (near[S.lane] < 12) {
+    let best = S.lane, bestScore = -1e9;
+    for (const l of [1, 0, 2]) {
+      const sc = near[l] - Math.abs(l - S.lane) * 0.5;
+      if (sc > bestScore) { bestScore = sc; best = l; }
+    }
+    S.lane = best;
+  }
+  const dA = near[S.lane];
+  if (!S.jumping && dA > 0 && dA <= v * 0.36) { S.jumping = true; S.jumpT = 0; }
+}
+
+function applyHuman() {
+  if (S.pendL) { S.lane = Math.max(0, S.lane - 1); S.pendL = false; }
+  if (S.pendR) { S.lane = Math.min(2, S.lane + 1); S.pendR = false; }
+  if (S.pendJ) { if (!S.jumping) { S.jumping = true; S.jumpT = 0; } S.pendJ = false; }
+}
+
+function step(auto) {
+  const dt = DT;
+  S.n++; S.t = S.n * DT;
+  if (!S.over) {
+    S.speed = Math.min(15, 9 + S.dist * 0.012);
+    S.dist += S.speed * dt;
+  }
+  const rc = Math.round(S.dist / STEP_D);
+  genUpTo(rc + 72);
+  if (!S.over) { if (auto) autopilot(); else applyHuman(); }
+  S.catX += ((S.lane - 1) * LANE_W - S.catX) * Math.min(1, dt * 12);
+  if (S.jumping) { S.jumpT += dt; if (S.jumpT >= JUMP_T) { S.jumping = false; S.jumpT = 0; } }
+  const p = S.jumping ? S.jumpT / JUMP_T : 0;
+  S.jumpH = S.jumping ? JUMP_APEX * 4 * p * (1 - p) : 0;
+  S.baseY += (rc * STEP_H - S.baseY) * Math.min(1, dt * 22);
+
+  // obstacles: a hit when the cat passes its lane with too little height
+  for (const o of S.obs) {
+    if (o.checked) continue;
+    const z = S.dist - o.row * STEP_D;
+    if (z >= -0.25) {
+      o.checked = true;
+      if (o.lane === S.lane && S.baseY + S.jumpH < o.row * STEP_H + OBS_TOP[o.type] - 0.12) {
+        o.hit = true;
+        S.gap -= HIT_GAP; S.hits++; S.hitFlash = 0.8;
+      }
+    }
+  }
+  // meat pickups
+  for (const m of S.meats) {
+    if (m.got) continue;
+    const z = S.dist - m.row * STEP_D;
+    if (m.lane === S.lane && z >= -0.5 && z <= 0.5) {
+      m.got = true; S.meat++; S.gap = Math.min(GAP_MAX, S.gap + MEAT_GAIN);
+    }
+  }
+  // forget what is far behind
+  S.obs = S.obs.filter(o => o.row > rc - 6);
+  S.meats = S.meats.filter(m => m.row > rc - 6 && !m.got);
+  if (S.gap < CATCH && !S.over) S.over = true;
+  S.hitFlash = Math.max(0, S.hitFlash - dt);
+}
+
+/* ---------- drawing the world from the state ---------- */
+function drawFrame() {
+  const t = S.t;
+  const rc = Math.round(S.dist / STEP_D);
+
+  for (const m of stairs) m.visible = false;
+  for (let r = rc - 6; r <= rc + 64; r++) {
+    const m = stairs[mod(r, POOL_STAIR)];
+    m.visible = true;
+    m.position.set(0, r * STEP_H - 3, S.dist - r * STEP_D);
+  }
+
+  for (let s = 0; s < 2; s++) for (const h of houses[s]) h.g.visible = false;
+  for (let m = Math.floor((rc - 8) / 5); m <= Math.floor((rc + 64) / 5); m++) {
+    const row = m * 5, z = S.dist - row * STEP_D;
+    for (let s = 0; s < 2; s++) {
+      const h = houses[s][mod(m, POOL_HOUSE)];
+      const th = 5 + hash(m * 7.31 + s * 13.7) * 7;
+      const tot = th + 6;
+      h.g.visible = true;
+      h.g.position.set(s === 0 ? -5.9 : 5.9, row * STEP_H - 6, z);
+      h.body.scale.set(4.4, tot, 4.4);
+      h.body.position.set(0, tot / 2, 0);
+      h.tank.visible = hash(m * 3.1 + s) > 0.4;
+      h.tank.position.set(0.9, tot + 0.65, 0.9);
+    }
+  }
+
+  for (let s = 0; s < 2; s++) for (const l of lamps[s]) l.visible = false;
+  for (let r = Math.ceil((rc - 8) / 4) * 4; r <= rc + 64; r += 4) {
+    const idx = mod(r / 4, POOL_LAMP);
+    for (let s = 0; s < 2; s++) {
+      const l = lamps[s][idx];
+      l.visible = true;
+      l.position.set(s === 0 ? -3.4 : 3.4, r * STEP_H, S.dist - r * STEP_D);
+    }
+  }
+
+  for (const p of obsPool) p.g.visible = false;
+  for (const o of S.obs) {
+    if (o.row < rc - 6 || o.row > rc + 64) continue;
+    if (S.dist - o.row * STEP_D > 1.2) continue;
+    const p = obsPool[o.id % POOL_OBS];
+    p.g.visible = true;
+    p.g.position.set((o.lane - 1) * LANE_W, o.row * STEP_H, S.dist - o.row * STEP_D);
+    p.parts.forEach((pt, i) => { pt.visible = i === o.type; });
+  }
+
+  for (const m of meatPool) m.visible = false;
+  for (const mt of S.meats) {
+    if (mt.got || mt.row < rc - 6 || mt.row > rc + 64) continue;
+    if (S.dist - mt.row * STEP_D > 1.2) continue;
+    const m = meatPool[mt.id % POOL_MEAT];
+    m.visible = true;
+    m.position.set((mt.lane - 1) * LANE_W, mt.row * STEP_H + 0.55 + Math.sin(t * 4 + mt.row) * 0.06, S.dist - mt.row * STEP_D);
+    m.rotation.set(0, t * 3, 0);
+  }
+
+  // dogs trail behind the cat, on the steps below it
+  for (let i = 0; i < 3; i++) {
+    const d = dogs[i];
+    const dz = S.gap - i * 0.45;
+    const row = Math.round((S.dist - dz) / STEP_D);
+    d.g.position.set(S.catX * 0.8 + (i - 1) * 0.75, row * STEP_H, dz);
+    const ph = S.dist * 4.2 + i * 1.3;
+    const sw = Math.sin(ph) * 0.9;
+    d.legs[0].rotation.x = sw; d.legs[3].rotation.x = sw;
+    d.legs[1].rotation.x = -sw; d.legs[2].rotation.x = -sw;
+    d.tail.rotation.z = Math.sin(t * 9 + i) * 0.4;
+  }
+
+  // the cat
+  const ph = S.dist * 2.7;
+  const air = S.jumping;
+  cat.g.position.set(S.catX, S.baseY + S.jumpH, 0);
+  cat.g.rotation.z = S.hitFlash > 0 ? Math.sin(t * 40) * 0.12 * (S.hitFlash / 0.8) : 0;
+  cat.torso.position.y = 0.62 + (air ? 0 : Math.abs(Math.sin(ph)) * 0.05);
+  const sw = Math.sin(ph) * 0.8;
+  if (air) {
+    cat.legs[0].rotation.x = -0.9; cat.legs[1].rotation.x = -0.9;
+    cat.legs[2].rotation.x = 0.7; cat.legs[3].rotation.x = 0.7;
+  } else {
+    cat.legs[0].rotation.x = sw; cat.legs[3].rotation.x = sw;
+    cat.legs[1].rotation.x = -sw; cat.legs[2].rotation.x = -sw;
+  }
+  cat.tail.rotation.y = Math.sin(t * 5) * 0.3;
+  cat.skew.rotation.x = -0.3 + Math.sin(ph * 0.5) * 0.03;
+  const shown = Math.min(S.meat, 10);
+  cat.chunks.forEach((c, i) => { c.visible = i < shown; });
+
+  // camera behind the cat, shaking a little on a hit
+  const shake = S.hitFlash > 0 ? Math.sin(t * 60) * 0.12 * (S.hitFlash / 0.8) : 0;
+  camera.position.set(S.catX * 0.45 + shake, S.baseY + 1.6 + S.jumpH * 0.35, 6.6);
+  camera.lookAt(S.catX * 0.5, S.baseY + S.jumpH + 0.8, -6);
+
+  sun.position.set(S.catX + 4, S.baseY + 14, -10);
+  sun.target.position.set(S.catX, S.baseY, -2);
+  sun.target.updateMatrixWorld();
+}
+
+/* ---------- HUD (Arabic texts drawn on the second canvas) ---------- */
+function rrect(g, x, y, w, h, r, fill) {
+  g.beginPath();
+  g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+  g.fillStyle = fill; g.fill();
+}
+function bigText(g, txt, y, size, color) {
+  g.font = `bold ${size}px Tahoma, Arial, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = size * 0.22; g.strokeStyle = 'rgba(20,8,12,0.75)';
+  g.strokeText(txt, W / 2, y);
+  g.fillStyle = color; g.fillText(txt, W / 2, y);
+}
+function drawHUD() {
+  const g = hudCtx;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, W, H_);
+  g.direction = 'rtl';
+  rrect(g, 600, 28, 452, 132, 22, 'rgba(18,12,20,0.62)');
+  g.fillStyle = '#ffe9b8'; g.font = 'bold 40px Tahoma, Arial, sans-serif';
+  g.textAlign = 'right'; g.textBaseline = 'middle';
+  g.fillText('المسافة: ' + Math.floor(S.dist) + ' م', 1020, 66);
+  g.fillText('قطع اللحمة: ' + S.meat, 1020, 120);
+
+  rrect(g, 28, 28, 420, 132, 22, 'rgba(18,12,20,0.62)');
+  const close = S.gap < 1.6;
+  g.fillStyle = close ? '#ff8a7a' : '#ffe9b8';
+  g.fillText(close ? 'الكلاب قريبة!' : 'الكلاب بعيدة', 424, 66);
+  g.fillStyle = 'rgba(255,255,255,0.15)'; g.fillRect(56, 100, 344, 22);
+  g.fillStyle = close ? '#e4572e' : '#f2b84b';
+  g.fillRect(56, 100, 344 * clamp((S.gap - CATCH) / (GAP_MAX - CATCH), 0, 1), 22);
+
+  if (S.t < 1.6 && !S.over) bigText(g, 'اهرب!', 330, 112, '#ffe9b8');
+  if (S.hitFlash > 0 && !S.over) bigText(g, 'خبطة!', 330, 84, '#ff9c7a');
+  if (S.over) {
+    rrect(g, 170, 330, 740, 230, 26, 'rgba(18,8,14,0.72)');
+    bigText(g, 'انمسكت!', 410, 96, '#ffd7a0');
+    bigText(g, 'اضغط R أو المس الشاشة للإعادة', 500, 38, '#ffffff');
+  }
+  if (!filming) {
+    rrect(g, 200, 868, 680, 60, 20, 'rgba(18,12,20,0.55)');
+    g.fillStyle = '#ffffff'; g.font = 'bold 30px Tahoma, Arial, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('يمين ويسار: تغيير الممر  ·  فوق أو مسافة: قفز', W / 2, 898);
+  }
+}
+
+/* ---------- live play ---------- */
+const keyMap = {
+  ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R',
+  ArrowUp: 'J', KeyW: 'J', Space: 'J',
+};
+function restartIfOver() { if (S.over) resetSim(); }
+window.addEventListener('keydown', e => {
+  if (e.code === 'KeyR') { restartIfOver(); return; }
+  const k = keyMap[e.code];
+  if (!k || S.over) return;
+  if (k === 'L') S.pendL = true;
+  if (k === 'R') S.pendR = true;
+  if (k === 'J') S.pendJ = true;
+  e.preventDefault();
+});
+
+let downX = 0, downY = 0, downT = 0, touching = false;
+const wrap = document.getElementById('wrap');
+wrap.addEventListener('pointerdown', e => {
+  touching = true; downX = e.clientX; downY = e.clientY; downT = performance.now();
+});
+wrap.addEventListener('pointerup', e => {
+  if (!touching) return; touching = false;
+  const rect = canvas.getBoundingClientRect();
+  const dx = e.clientX - downX, dy = e.clientY - downY;
+  if (S.over) { resetSim(); return; }
+  if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx) && dy < 0) { S.pendJ = true; return; }
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) S.pendL = true; else S.pendR = true; return; }
+  const x = (e.clientX - rect.left) / rect.width;
+  if (x < 0.33) S.pendL = true;
+  else if (x > 0.67) S.pendR = true;
+  else S.pendJ = true;
+});
+
+let lastNow = performance.now(), acc = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (filming) return;
+  const dt = Math.min(0.1, (now - lastNow) / 1000);
+  lastNow = now;
+  acc += dt;
+  let n = 0;
+  while (acc >= DT && n < 6) { step(false); acc -= DT; n++; }
+  if (n >= 6) acc = 0;
+  drawFrame();
+  renderer.render(scene, camera);
+  drawHUD();
+}
+
+/* ---------- filming entry: deterministic, autopilot plays ---------- */
+window.renderAt = function (t) {
+  if (!filming) resetSim();
+  filming = true;
+  const want = clamp(Number(t) || 0, 0, 11);
+  const target = Math.round(want * 60);
+  if (target < S.n) resetSim();
+  while (S.n < target) step(true);
+  drawFrame();
+  renderer.render(scene, camera);
+  drawHUD();
+  return Promise.resolve();
+};
+
+drawFrame();
+renderer.render(scene, camera);
+drawHUD();
+requestAnimationFrame(frame);
+window.__ready = true;
+</script>
+</body>
+</html>
