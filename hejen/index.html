@@ -1,0 +1,33 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>سباق الهجن - وادي رم</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#1c0f08;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:absolute;left:0;top:0;width:1080px;height:960px;transform-origin:0 0;overflow:hidden;font-family:"Dubai","Segoe UI",Tahoma,"Geeza Pro",sans-serif;color:#fff4e0}
+#c{position:absolute;inset:0;width:1080px;height:960px;display:block}
+.sadu{height:12px;background:conic-gradient(from 135deg at 50% 0,#f3e6c8 90deg,transparent 0) 0 0/18px 12px,#9c1427}
+.sh{text-shadow:0 2px 10px rgba(40,14,4,.65),0 1px 2px rgba(40,14,4,.6)}
+#place{position:absolute;right:34px;top:30px;width:150px;background:rgba(43,16,9,.82);text-align:center;border-radius:6px;overflow:hidden}
+#pl{font-size:104px;font-weight:800;line-height:112px;color:#ffd577}#plw{font-size:25px;font-weight:600;padding-bottom:12px;line-height:28px}
+#top{position:absolute;left:34px;top:30px;text-align:left;direction:rtl}#top b{font-size:58px;font-weight:800;line-height:1;direction:ltr;display:inline-block}#top span{font-size:26px;font-weight:600}#clk{font-size:30px;font-weight:700;direction:ltr;text-align:left;opacity:.95}
+#line{position:absolute;right:214px;left:272px;top:58px;height:6px;background:rgba(255,240,214,.55);border-radius:3px;box-shadow:0 1px 8px rgba(40,14,4,.5)}#line:before{content:"";position:absolute;left:-3px;top:-13px;width:12px;height:32px;background:conic-gradient(#fff 25%,#221 0 50%,#fff 0 75%,#221 0) 0 0/12px 12px}
+#line i{position:absolute;top:-6px;width:18px;height:18px;margin-right:-9px;border-radius:50%;border:2px solid #fff4e0}#line .me{width:32px;height:32px;top:-13px;margin-right:-16px;border:4px solid #ffd577;z-index:2}
+#hudb{position:absolute;right:34px;left:34px;bottom:34px}#speed{position:absolute;left:0;bottom:-6px;direction:rtl}#spd{font-size:92px;font-weight:800;line-height:84px;display:inline-block;min-width:112px;text-align:left;direction:ltr}#speed span{font-size:27px;font-weight:600}
+#ener{position:absolute;right:0;bottom:0;width:390px}#enl{font-size:30px;font-weight:700;margin-bottom:7px}#bar{height:24px;background:rgba(43,16,9,.72);padding:4px;border-radius:4px}#en{height:16px;border-radius:2px}
+#toast{position:absolute;right:34px;bottom:128px;text-align:center;opacity:0;white-space:nowrap;background:rgba(43,16,9,.80);border-radius:6px;padding:6px 38px 14px}#t1{font-size:52px;font-weight:800;line-height:62px}#t2{font-size:32px;font-weight:600;color:#ffd577}
+#last{position:absolute;right:34px;left:34px;bottom:112px;text-align:center;font-size:40px;font-weight:800;opacity:0;display:none}
+#cd{position:absolute;left:50%;top:42%;font-size:190px;font-weight:800;transform:translate(-50%,-50%)}
+#end{position:absolute;right:0;left:0;bottom:0;opacity:0;background:rgba(43,16,9,.86);text-align:center;padding-bottom:26px;pointer-events:none}#e1{font-size:74px;font-weight:800;color:#ffd577;line-height:100px;margin-top:14px}#e2{font-size:46px;font-weight:700;direction:ltr;line-height:50px}#e3{font-size:28px;font-weight:600;margin-top:6px}#again{display:none;pointer-events:auto;margin-top:14px;font:700 30px "Segoe UI",Tahoma,sans-serif;background:#ffd577;color:#2b1009;border:0;border-radius:6px;padding:12px 40px;cursor:pointer}
+#help{position:absolute;left:0;right:0;bottom:160px;text-align:center;font-size:26px;font-weight:600;transition:opacity .6s}.film #help,.film .tb,.film #cd,.touch #kb{display:none}.touch #help{bottom:310px}.touch #toast{bottom:auto;top:240px;right:200px}#th{display:none}.touch #th{display:inline}
+.tb{display:none;position:absolute;border:3px solid rgba(255,240,214,.75);background:rgba(43,16,9,.45);color:#fff4e0;border-radius:50%;font:800 40px "Segoe UI",Tahoma,sans-serif;touch-action:none;align-items:center;justify-content:center}.touch .tb{display:flex}.tb.on{background:rgba(176,18,40,.85)}
+#bl,#br{width:150px;height:150px;bottom:140px;font-size:72px}#bl{left:34px}#br{left:206px}#bg{width:200px;height:200px;right:34px;bottom:140px}#cam{right:50px;top:230px;width:110px;height:64px;border-radius:10px;font-size:26px}
+#load{position:absolute;inset:0;background:#2b1009;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:700}
+</style></head><body><div id="stage"><canvas id="c" width="1080" height="960"></canvas>
+<div id="place"><div class="sadu"></div><div id="pl">5</div><div id="plw"></div><div class="sadu"></div></div>
+<div id="line"></div><div id="top" class="sh"><div><span>باقي</span> <b id="dist"></b> <span>م</span></div><div id="clk"></div></div>
+<div id="toast" class="sh"><div id="t1"></div><div id="t2"></div></div><div id="last"></div><div id="cd" class="sh"></div>
+<div id="help" class="sh"><span id="kb">الأسهم يمين ويسار للتوجيه، والمسافة للانطلاق، و C للكاميرا</span><span id="th">وجّه بالأسهم، واكبس «انطلق» لما يكون نفسه مليان</span></div>
+<div id="hudb" class="sh"><div id="ener"><div id="enl"></div><div id="bar"><div id="en"></div></div></div><div id="speed"><b id="spd"></b> <span>كم/س</span></div></div>
+<button class="tb" id="bl">←</button><button class="tb" id="br">→</button><button class="tb" id="bg">انطلق</button><button class="tb" id="cam">كاميرا</button>
+<div id="end"><div class="sadu"></div><div id="e1"></div><div id="e2"></div><div id="e3"></div><button id="again">سباق جديد</button></div>
+<div id="load">عم نجهّز الهجن…</div></div>
+<script type="module" src="main.js"></script></body></html>
