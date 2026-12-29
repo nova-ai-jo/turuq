@@ -78,7 +78,7 @@ export function makeBus(other=false){P0=other?THEIRS:OURS;const root=new THREE.G
  const roof=canvas(700,208,(g,w,h)=>{g.fillStyle='#e9e6dc';g.fillRect(0,0,w,h);speckle(g,w,h,4000,rng(3),['#8a7355','#5d4c38'],.25);g.strokeStyle='rgba(0,0,0,.18)';for(let i=1;i<9;i++){g.beginPath();g.moveTo(i*w/9,0);g.lineTo(i*w/9,h);g.stroke()}});
  // the floor plate is open where the wheels are
  const under=pm(roof);under.onBeforeCompile=q=>{q.vertexShader='varying vec3 vP;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;');q.fragmentShader='varying vec3 vP;\n'+q.fragmentShader.replace('#include <map_fragment>','if(abs(vP.z)>.55&&min(abs(vP.x-2.35),abs(vP.x+1.7))<.48)discard;\n#include <map_fragment>')};under.customProgramCacheKey=()=>'under';
- const m=new THREE.Mesh(shell(),[pm(front()),pm(rear()),pm(roof),under,pm(side(true)),pm(side(false))]);m.castShadow=m.receiveShadow=true;body.add(m);
+ const skin=[pm(front()),pm(rear()),pm(roof),under,pm(side(true)),pm(side(false))],m=new THREE.Mesh(shell(),skin);m.castShadow=m.receiveShadow=true;body.add(m);
  const gm=(k)=>std({map:glassTex(k),color:'#5a6a6c',transparent:true,opacity:k=='f'?.2:k=='b'?.3:.34,envMapIntensity:k=='b'?1.7:1,roughness:.04,metalness:.5,depthWrite:false,alphaTest:.01}),none=new THREE.MeshBasicMaterial({visible:false});
  const gl=new THREE.Mesh(shell(.012),[gm('f'),gm('b'),none,none,gm('r'),gm('l')]);gl.renderOrder=5;body.add(gl);
  const b=new Batch(),c=new Batch();
@@ -130,7 +130,9 @@ export function makeBus(other=false){P0=other?THEIRS:OURS;const root=new THREE.G
  const hang=new THREE.Group();hang.position.set(3.05,2.1,.5);{const q=new Batch();q.rod('#a11',V(0,0,0),V(0,-.2,0),.004).sph('#1446b8',0,-.25,0,.02,.055,.055).sph('#fff',.012,-.25,0,.015,.034,.034).sph('#111',.022,-.25,0,.01,.017,.017);hang.add(q.mesh({r:.2}))}body.add(hang);
  const sign=canvas(512,140,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='#c5202a';g.fillRect(0,0,w,12);g.fillRect(0,h-12,w,12);g.direction='rtl';g.textAlign='center';g.textBaseline='middle';g.font=`bold 84px ${FONT}`;g.fillText('عمّان - الزرقاء',w/2,h/2)});const sg=new THREE.Mesh(new THREE.PlaneGeometry(.86,.235),std({map:sign,roughness:.7}));sg.position.set(3.3,1.47,.45);sg.rotation.set(0,Math.PI/2,0);sg.rotation.order='YXZ';sg.rotation.x=-.3;body.add(sg);
  const wh=[];for(const x of[2.35,-1.7])for(const s of[-1,1]){const w=wheel(.4,.24,'#9da1a5');w.position.set(x,.4,s*.87);if(s<0)w.rotation.y=Math.PI;const q=new THREE.Group();q.add(w);root.add(q);wh.push({w,s,f:x>0})}
- return{root,body,wh,pas,hang}}
+ // new words on the back or new colours: only the painted pictures are made again
+ const repaint=(o,all)=>{P0={...OURS,...o};const put=(i,f)=>{skin[i].map.dispose();skin[i].map=f()};put(1,rear);if(all){put(0,front);put(4,()=>side(true));put(5,()=>side(false))}P0=OURS};
+ return{root,body,wh,pas,hang,repaint}}
 // ---------- cars ----------
 const kn=(k,x)=>{let i=0;while(i<k.length-2&&x>k[i+1][0])i++;const[a,b]=[k[i],k[i+1]];return lerp(a[1],b[1],s3(0,1,(x-a[0])/(b[0]-a[0]))*.5+.5*clamp((x-a[0])/(b[0]-a[0])))};
 export function makeCar(o){const root=new THREE.Group(),body=new THREE.Group();root.add(body);const Lc=4.5,w=.87,h=Lc/2;
