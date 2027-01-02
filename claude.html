@@ -1,0 +1,60 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اعمل إعلان تطبيق كامل بـ Claude، جاهز للنسخ | نوفا AI</title>
+<meta name="description" content="الطلبات اللي بتعطيها لـ Claude عشان يعمل إعلان متحرك لتطبيق أو محل، كله كود وبدون برنامج مونتاج. جاهزة للنسخ بالعربي.">
+<style>
+@font-face{font-family:R;font-weight:160 700;font-display:swap;src:url(readex-pro-arabic-wght-normal.woff2);unicode-range:U+0600-06FF,U+200C-200F}
+@font-face{font-family:R;font-weight:160 700;font-display:swap;src:url(readex-pro-latin-wght-normal.woff2);unicode-range:U+0000-00FF,U+2000-206F}
+:root{--ink:#101828;--soft:#5a6474;--paper:#f3efe7;--card:#fffdf8;--line:#ddd5c5;--amber:#b4690e}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.8 R,sans-serif}
+main{max-width:680px;margin:auto;padding:0 20px 64px}
+video{display:block;width:100%;max-width:400px;margin:0 auto;border-radius:0 0 28px 28px;background:#101828;aspect-ratio:9/16;object-fit:cover}
+h1{font-size:clamp(34px,9vw,52px);line-height:1.3;margin:36px 0 12px;text-wrap:balance}
+h2{font-size:26px;line-height:1.4;margin:52px 0 8px}p{margin:8px 0}.s{color:var(--soft)}
+ul{padding-inline-start:22px;margin:10px 0}li{margin:6px 0}
+.b{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:16px 0;overflow:hidden}
+.b pre{overflow-wrap:anywhere;margin:0;padding:18px 20px;white-space:pre-wrap;font:400 16.5px/1.85 R,sans-serif}
+.b button{all:unset;box-sizing:border-box;width:100%;text-align:center;padding:15px;background:var(--ink);color:#fff;font-weight:600;cursor:pointer}
+.b button:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+mark{background:#ffe2ae;color:inherit;border-radius:5px;padding:0 5px}
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}a{color:var(--amber)}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}nav a{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 18px;color:var(--ink);text-decoration:none}
+section{scroll-margin-top:12px;padding-top:8px;margin-top:64px;border-top:1px solid var(--line)}section h2{font-size:32px;margin:28px 0 8px}h3{font-size:21px;margin:30px 0 4px}video{border-radius:22px;margin:18px auto}video{max-width:100%;aspect-ratio:16/10}</style>
+<main><video src="claude.mp4" poster="claude.jpg" autoplay muted loop playsinline controls></video>
+<h1>إعلان كامل عمله كلود، وكله كود</h1>
+<p>التلفون، والتطبيق، والحركة، والموسيقى، وحتى شاشة المونتاج اللي بالأول: كله كتبه كلود. ما فتحنا برنامج مونتاج.</p>
+<p class="s">فيلمنا أخذ جولات تعديل كثيرة، والطلب تحت نسخة مبسّطة منه. ما تتوقع نفس النتيجة من أول مرة. وشاشة التطبيق بالفيلم رسمة متحركة، مش تطبيق بتنزّله.</p>
+<h3>شو بدك</h3><ul><li>لابتوب وعليه تطبيق <a href="https://claude.com/download">Claude</a> ومتصفح Chrome.</li><li>اشتراك Claude مدفوع، لأنه الشغل من تبويب <b dir="ltr">Code</b>. إحنا استعملنا <span dir="ltr">Opus 5.6</span>.</li><li>مجلد فيه صورك، إذا عندك.</li></ul>
+<section><h2>1. اطلب الإعلان</h2><p>افتح تبويب <span dir="ltr">Code</span> على مجلد فاضي، انسخ الطلب، وغيّر الكلام المضوّي لفكرتك.</p><div class="b"><pre id="a1">ابنيلي إعلان متحرك ملو الشاشة، بملف HTML واحد اسمه <span dir="ltr">film.html</span> بفتحه بمتصفح Chrome وبيشتغل بكبسة المسافة.
+
+الإعلان عن: <mark>تطبيق لرحلات وادي رم</mark>
+شو بيعمل التطبيق: <mark>حالة الجو، وقت الشروق، الأماكن، وحفظ الرحلة بالمفضلة</mark>
+الألوان: <mark>ترابي <bdi dir="ltr">#C15F3C</bdi> وكريمي <bdi dir="ltr">#FFF8EC</bdi></mark>
+الجملة الأخيرة: <mark>رحلتك بتبلّش من هون</mark>
+الصور: <mark>مجلد photos بنفس المكان، فيه صوري</mark> (ما في صور؟ ارسم الخلفيات بالكود)
+
+المشاهد، والمدة كلها 20 ثانية:
+1) من 0 لـ 4: تلفون كبير وعليه كيبورد عربي، وحدا بيكتب «اعمللي تطبيق لرحلات وادي رم» حرف حرف، وبيكبس إرسال.
+2) من 4 لـ 7: سطور كود بتطير وبتتجمّع، وبتتحوّل لشاشة التطبيق.
+3) من 7 لـ 14: التلفون على الشمال، وعلى اليمين كلمة كبيرة وحدة لكل حركة: «اكبس.» وإصبع بيكبس على القلب والقلب بيتلوّن، «اسحب.» والحرارة بتتغيّر مع الإصبع، «قلّب.» وصور الأماكن بتتقلّب.
+4) من 14 لـ 17: بينكتب «خليه بالليل»، والتطبيق والخلفية بيصيروا ليل ونجوم.
+5) من 17 لـ 20: اسم التطبيق كبير بالنص مع الجملة الأخيرة، وبيوقف.
+
+الشروط:
+- كل حركة محسوبة من الوقت بالثانية، عشان تطلع نفسها كل مرة.
+- الحركة بتبلّش سريعة وبتهدى بنعومة، والتلفون مايل شوي ثلاثي الأبعاد.
+- كل كبسة بتنزل على زر حقيقي بالشاشة، وشي بيتغيّر بعدها.
+- الأرقام منطقية: حرارة الليل أقل من النهار، والساعة بتمشي مع المشهد.
+- الخط Readex Pro، والعربي متصل ومن اليمين لليسار، والأرقام 1 2 3.
+- الصوت معمول بالكود (Web Audio): تكات مع الكتابة والكبسات، وموسيقى هادية.
+- أول كبسة بتفتح ملو الشاشة، وكل كبسة مسافة بعدها بتشغّل الفيلم من أوله.
+- بيشتغل بدون إنترنت، وبنعومة على لابتوب عادي.
+
+لما تخلص: افتحه، وخذ صورة من كل مشهد، واكتبلي 5 أشياء شكلها ضعيف، وصلّحهم، وبعدها سلّمني الملف.</pre><button data-c="a1">انسخ الطلب</button></div><!--TRY--></section>
+<section><h2>2. خلّيه يراجع شغله</h2><p>هاي الخطوة اللي بتفرق. كررها مرتين أو ثلاث.</p><div class="b"><pre id="a2">صوّرلي لقطة كل نص ثانية من أول الفيلم لآخره، وحطهم جنب بعض بصورة وحدة.
+راجعهم كناقد قاسي: في كلام فوق كلام؟ في إصبع بيكبس على إشي مش زر؟ في رقم مش منطقي؟ في كلمة عربي مقطّعة أو مقصوصة؟
+صلّح أهم 5 أشياء، وارجع صوّرهم من جديد عشان نتأكد.</pre><button data-c="a2">انسخ الطلب</button></div></section>
+<section><h2>3. ضيف الانفجار اللي بالأول</h2><p>بعد ما يعجبك الفيلم، مش قبل.</p><div class="b"><pre id="a3">ضيفلي بأول الفيلم 4 ثواني: شاشة برنامج مونتاج مرسومة بالكود، والتايملاين بيتعبّى بقصاصات هي لقطات حقيقية من نفس الفيلم. مؤشرات ملونة بترمي القصاصات، وكل ما مشى الوقت بتزيد السرعة، وبالآخر كله بينفجر لبرّا وبيطلع منه أول مشهد.</pre><button data-c="a3">انسخ الطلب</button></div></section>
+<section><h2>4. طلّعه فيديو</h2><div class="b"><pre id="a4">حوّل الفيلم لفيديو: صوّره صورة صورة، 60 صورة بالثانية، ومع كل صورة ضبابية حركة، وركّبه بـ <span dir="ltr">ffmpeg</span> مع نفس الصوت. بدي نسختين: بالعرض للشاشة، وبالطول للريلز.</pre><button data-c="a4">انسخ الطلب</button></div></section>
+<section><h2>قبل ما تنشر</h2><ul><li>استعمل اسمك وشعارك إنت. إذا بيّن شعار شركة ثانية، اكتب إنه مش إعلان رسمي.</li><li>الصور إلك أو معك إذن فيها.</li><li>اسمعه مرة بالسماعات.</li></ul></section>
+<footer><p>عملتها نوفا AI، عمّان. جرّبتها؟ ابعثلنا نتيجتك على <a href="https://www.instagram.com/nova_ai_jo/" dir="ltr">@nova_ai_jo</a></p><p>الفيلم من عمل نوفا، ومش إعلان رسمي لـ Claude ولا لـ Anthropic. الصور من Unsplash: Accolade Creative, Alex Azabache, Andrea Leopardi, Damir, Daniele Colucci, Dylan Shaw, Juli Kosolapova, Kier in Sight Archives, Rinaldo Vadi, Rita, lior dahan.</p></footer></main>
+<script>for(const b of document.querySelectorAll('button'))b.onclick=async()=>{const e=document.getElementById(b.dataset.c);try{await navigator.clipboard.writeText(e.innerText);b.textContent='انتسخ'}catch{getSelection().selectAllChildren(e);b.textContent='محدد، انسخه'}setTimeout(()=>b.textContent='انسخ الطلب',1800)}</script></html>
